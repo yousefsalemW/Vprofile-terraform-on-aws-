@@ -1,0 +1,4 @@
+key_name    = "vprofile-key"
+my_ip       = "41.0.0.0/32"
+db_password = "VprofileDB2026x"
+mq_password = "VprofileMQpass2026"

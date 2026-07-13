@@ -1,0 +1,126 @@
+#!/bin/bash
+set -x
+exec > >(tee /var/log/vprofile-bootstrap.log) 2>&1
+
+##############################################################################
+# Tomcat bootstrap  (rendered by Terraform — endpoints are injected below)
+##############################################################################
+
+dnf -y install java-11-openjdk java-11-openjdk-devel git maven wget mysql
+
+# ---------------------------------------------------------------- Tomcat ----
+cd /tmp
+wget -q https://archive.apache.org/dist/tomcat/tomcat-9/v9.0.75/bin/apache-tomcat-9.0.75.tar.gz
+tar xzf apache-tomcat-9.0.75.tar.gz
+useradd --home-dir /usr/local/tomcat --shell /sbin/nologin tomcat
+mkdir -p /usr/local/tomcat
+cp -r /tmp/apache-tomcat-9.0.75/* /usr/local/tomcat/
+chown -R tomcat:tomcat /usr/local/tomcat
+
+cat > /etc/systemd/system/tomcat.service <<'EOL'
+[Unit]
+Description=Apache Tomcat
+After=network.target
+
+[Service]
+Type=forking
+User=tomcat
+Group=tomcat
+Environment="JAVA_HOME=/usr/lib/jvm/java-11-openjdk"
+Environment="CATALINA_PID=/usr/local/tomcat/temp/tomcat.pid"
+Environment="CATALINA_HOME=/usr/local/tomcat"
+Environment="CATALINA_BASE=/usr/local/tomcat"
+Environment="CATALINA_OPTS=-Xms512M -Xmx1024M -server -XX:+UseParallelGC"
+ExecStart=/usr/local/tomcat/bin/startup.sh
+ExecStop=/usr/local/tomcat/bin/shutdown.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+EOL
+
+systemctl daemon-reload
+systemctl enable tomcat
+
+# ---------------------------------------------------------------- source ----
+cd /opt
+git clone -b ${repo_branch} ${repo_url} src
+cd /opt/src
+
+##############################################################################
+# PATCH 1 — application.properties : point at the MANAGED services
+##############################################################################
+PROPS=src/main/resources/application.properties
+
+sed -i "s|^jdbc.url=.*|jdbc.url=jdbc:mysql://${db_host}:3306/${db_name}?useUnicode=true\&characterEncoding=UTF-8\&zeroDateTimeBehavior=convertToNull|" $PROPS
+sed -i "s|^jdbc.username=.*|jdbc.username=${db_user}|"     $PROPS
+sed -i "s|^jdbc.password=.*|jdbc.password=${db_password}|" $PROPS
+
+sed -i "s|^memcached.active.host=.*|memcached.active.host=${cache_host}|"   $PROPS
+sed -i "s|^memcached.standBy.host=.*|memcached.standBy.host=${cache_host}|" $PROPS
+
+sed -i "s|^rabbitmq.address=.*|rabbitmq.address=${mq_host}|"      $PROPS
+sed -i "s|^rabbitmq.port=.*|rabbitmq.port=${mq_port}|"            $PROPS
+sed -i "s|^rabbitmq.username=.*|rabbitmq.username=${mq_user}|"    $PROPS
+sed -i "s|^rabbitmq.password=.*|rabbitmq.password=${mq_password}|" $PROPS
+
+##############################################################################
+# PATCH 2 — THE JAVA SOURCE.  This is NOT optional.
+#
+# Amazon MQ for RabbitMQ accepts ONLY TLS (amqps, port 5671). There is no
+# plaintext listener. But ProducerServiceImpl.java opens a PLAIN connection:
+#
+#     factory.setHost(...); factory.setPort(...); factory.newConnection();
+#
+# So we must call factory.useSslProtocol().
+#
+# Catch: useSslProtocol() throws NoSuchAlgorithmException + KeyManagementException
+# (both CHECKED). The method only catches IOException and TimeoutException, so
+# adding the call alone = COMPILE ERROR. We therefore widen the second catch
+# from TimeoutException to Exception, which covers all three.
+#
+# (Order matters: IOException stays FIRST. A broad catch before a narrow one
+#  is an "unreachable catch block" compile error in Java.)
+##############################################################################
+PROD=src/main/java/com/visualpathit/account/service/ProducerServiceImpl.java
+
+sed -i 's|catch (TimeoutException toe)|catch (Exception toe)|' $PROD
+sed -i '/factory.setPassword(RabbitMqUtil.getRabbitMqPassword());/a\            factory.useSslProtocol();' $PROD
+
+echo "----- patched producer -----"
+grep -n "useSslProtocol\|catch (" $PROD
+
+##############################################################################
+# Load the schema — ONCE, from the first instance only.
+# RDS gives you an EMPTY database. Nothing loads db_backup.sql for you.
+##############################################################################
+%{ if load_schema ~}
+echo "--- loading db_backup.sql into RDS ---"
+for i in $(seq 1 30); do
+  mysql -h ${db_host} -u ${db_user} -p'${db_password}' -e "SELECT 1" && break
+  echo "waiting for RDS... ($i)"; sleep 10
+done
+mysql -h ${db_host} -u ${db_user} -p'${db_password}' ${db_name} < src/main/resources/db_backup.sql
+echo "--- schema loaded ---"
+%{ else ~}
+# not the first instance: wait for the schema to appear before starting Tomcat
+for i in $(seq 1 60); do
+  COUNT=$(mysql -h ${db_host} -u ${db_user} -p'${db_password}' ${db_name} -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${db_name}'" 2>/dev/null || echo 0)
+  [ "$COUNT" -gt 0 ] 2>/dev/null && break
+  echo "waiting for schema... ($i)"; sleep 10
+done
+%{ endif ~}
+
+# ---------------------------------------------------------------- build -----
+mvn clean install -DskipTests
+
+systemctl stop tomcat
+rm -rf /usr/local/tomcat/webapps/ROOT*
+cp target/vprofile-v2.war /usr/local/tomcat/webapps/ROOT.war
+chown -R tomcat:tomcat /usr/local/tomcat/webapps
+systemctl start tomcat
+
+# ---------------------------------------------------------------- verify ----
+sleep 20
+curl -I http://localhost:8080/login   # the ALB health check asks for exactly this
+echo "BOOTSTRAP DONE"

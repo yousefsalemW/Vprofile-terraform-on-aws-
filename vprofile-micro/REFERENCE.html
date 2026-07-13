@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>VProfile — Terraform Full Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Sacramento&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080B12; --bg2:#0C111B; --panel:#0E1522; --panel2:#0B111C;
+  --line:#1E2A3C; --line2:#28394f;
+  --ink:#EEF3F9; --muted:#9EADC1; --dim:#6B7A8F;
+  --amber:#F0A64E; --blue:#5CB0FF; --green:#3FB950; --red:#F85149;
+  --purple:#BC8CFF; --teal:#39C5CF;
+  --code-bg:#0A0E16; --code-ink:#CBD5E4;
+}
+*{box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+html{direction:rtl; background:var(--bg); min-height:100%}
+body{
+  margin:0; min-height:100vh; background-color:var(--bg);
+  background-image:
+    radial-gradient(1200px 600px at 100% -10%, rgba(92,176,255,.055), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(240,166,78,.045), transparent 55%);
+  color:var(--ink);
+  font-family:'Cairo','Segoe UI',Tahoma,sans-serif;
+  font-size:16px; line-height:1.9;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px 70px}
+code,.en,pre{unicode-bidi:isolate}
+.en{direction:ltr; font-style:normal}
+code{direction:ltr; font-family:'JetBrains Mono','SF Mono',Consolas,monospace;
+  font-size:.85em; background:rgba(92,176,255,.10); color:#BFE0FF;
+  border:1px solid rgba(92,176,255,.16); padding:.06em .42em; border-radius:6px; white-space:nowrap}
+
+.cover{position:relative; overflow:hidden; padding:60px 22px 38px; border-bottom:1px solid var(--line)}
+.cover .grid-overlay{position:absolute; inset:0; pointer-events:none; opacity:.45;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:34px 34px;
+  -webkit-mask-image:radial-gradient(700px 320px at 80% 0%,#000,transparent 70%);
+  mask-image:radial-gradient(700px 320px at 80% 0%,#000,transparent 70%)}
+.cover>*{position:relative; max-width:940px; margin-inline:auto}
+.eyebrow{font-family:'JetBrains Mono',monospace; direction:ltr; text-align:right;
+  letter-spacing:.22em; text-transform:uppercase; font-size:.72rem; color:var(--amber); margin-bottom:14px}
+h1{font-family:'Space Grotesk','Cairo',sans-serif; direction:ltr; text-align:right;
+  font-weight:700; font-size:clamp(2rem,6vw,3.2rem); line-height:1.05; margin:0 0 12px;
+  background:linear-gradient(180deg,#fff,#9FB6CF); -webkit-background-clip:text; background-clip:text; color:transparent}
+.cover .sub{color:var(--muted); font-size:1.03rem; margin:0 0 20px; max-width:740px}
+.meta{display:flex; flex-wrap:wrap; gap:9px}
+.chip{border:1px solid var(--line2); background:rgba(255,255,255,.02);
+  padding:5px 12px; border-radius:999px; font-size:.8rem; color:var(--muted)}
+.chip code{background:transparent;border:none;color:var(--amber);padding:0}
+
+main{max-width:940px; margin:0 auto; padding:0 22px}
+.sec{padding:38px 0; border-bottom:1px solid var(--line)}
+.sec-head{display:flex; align-items:baseline; gap:15px; margin-bottom:6px}
+.idx{font-family:'JetBrains Mono',monospace; direction:ltr; font-size:1rem; font-weight:700;
+  color:var(--accent,#F0A64E); border:1px solid currentColor; border-radius:8px; padding:2px 10px; flex:none}
+h2{font-family:'Space Grotesk','Cairo',sans-serif; font-weight:600; font-size:1.62rem; margin:0; line-height:1.3}
+h3{font-family:'Space Grotesk','Cairo',sans-serif; font-weight:600; font-size:1.13rem;
+  margin:30px 0 10px; color:#fff; border-inline-start:3px solid var(--accent,#F0A64E); padding-inline-start:12px}
+p{margin:11px 0; color:#E5ECF5}
+b{color:#fff; font-weight:700}
+
+.sec[data-domain="net"]{--accent:var(--blue)}
+.sec[data-domain="app"]{--accent:var(--amber)}
+.sec[data-domain="svc"]{--accent:var(--purple)}
+.sec[data-domain="warn"]{--accent:var(--red)}
+.sec[data-domain="build"]{--accent:var(--green)}
+.sec[data-domain="deploy"]{--accent:var(--teal)}
+.sec[data-domain="files"]{--accent:var(--amber)}
+.sec[data-domain="trouble"]{--accent:var(--red)}
+.sec[data-domain="bonus"]{--accent:var(--purple)}
+.sec[data-domain="check"]{--accent:var(--blue)}
+
+ul,ol{margin:11px 0; padding-inline-start:24px}
+li{margin:7px 0; color:#E5ECF5}
+ol.cards{list-style:none; counter-reset:k; padding-inline-start:0; display:grid; gap:11px}
+ol.cards>li{counter-increment:k; background:var(--panel); border:1px solid var(--line);
+  border-inline-start:3px solid var(--accent); border-radius:12px; padding:13px 16px;
+  position:relative; padding-inline-start:50px}
+ol.cards>li::before{content:counter(k,decimal-leading-zero); position:absolute; inset-inline-start:14px; top:13px;
+  font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:700; color:var(--accent)}
+ol.steps{counter-reset:s; list-style:none; padding-inline-start:0}
+ol.steps>li{counter-increment:s; position:relative; padding-inline-start:36px; margin:9px 0}
+ol.steps>li::before{content:counter(s); position:absolute; inset-inline-start:0; top:2px;
+  width:23px;height:23px; display:grid;place-items:center; font-family:'JetBrains Mono',monospace;
+  font-size:.75rem; color:#080B12; background:var(--accent); border-radius:50%; font-weight:700}
+
+/* ---- the rationale block ---- */
+.why{background:linear-gradient(180deg,rgba(63,185,80,.055),rgba(63,185,80,.015));
+  border:1px solid rgba(63,185,80,.20); border-radius:12px; padding:12px 14px; margin:12px 0}
+.w-row{display:flex; gap:11px; align-items:flex-start; margin:7px 0}
+.w-row>div{flex:1; color:#E5ECF5; font-size:.95rem}
+.w-tag{flex:none; font-size:.72rem; font-weight:700; padding:2px 9px; border-radius:6px;
+  white-space:nowrap; margin-top:5px; font-family:'Cairo',sans-serif}
+.t-why{background:rgba(63,185,80,.16); color:#7EE787; border:1px solid rgba(63,185,80,.3)}
+.t-dep{background:rgba(92,176,255,.14); color:#9CD2FF; border:1px solid rgba(92,176,255,.3)}
+.t-risk{background:rgba(248,81,73,.13); color:#FF9C94; border:1px solid rgba(248,81,73,.3)}
+
+pre.code{direction:ltr; text-align:left; background:var(--code-bg);
+  border:1px solid var(--line2); border-radius:12px; padding:15px 17px; overflow:auto; margin:13px 0}
+pre.code code{background:none; border:none; padding:0; color:var(--code-ink);
+  font-size:.82rem; line-height:1.65; white-space:pre; display:block}
+
+table{width:100%; border-collapse:collapse; margin:15px 0; font-size:.9rem;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+thead th{background:var(--panel2); color:#fff; font-family:'Space Grotesk',sans-serif;
+  font-weight:600; text-align:right; padding:10px 13px; border-bottom:1px solid var(--line2); font-size:.85rem}
+td{padding:10px 13px; border-bottom:1px solid var(--line); color:#DEE7F2; vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+table.tight td,table.tight th{padding:7px 11px; font-size:.85rem}
+
+.note{background:linear-gradient(180deg,rgba(92,176,255,.06),rgba(92,176,255,.02));
+  border:1px solid rgba(92,176,255,.18); border-radius:12px; padding:13px 16px; margin:17px 0}
+.note table{margin-top:9px; background:var(--bg2)}
+.hint{color:var(--muted); font-size:.89rem; border-inline-start:2px solid var(--line2); padding-inline-start:12px}
+.warnmark{color:var(--red)} .star{color:var(--amber)}
+
+.foot{max-width:940px; margin:36px auto 0; padding:28px 22px 56px; text-align:center}
+.sig{font-family:'Sacramento',cursive; font-size:2.5rem; line-height:1; color:var(--amber); direction:ltr}
+.foot-meta{font-family:'JetBrains Mono',monospace; direction:ltr; color:var(--dim);
+  font-size:.73rem; letter-spacing:.14em; text-transform:uppercase; margin-top:5px}
+
+@media (max-width:640px){
+  body{font-size:15px}
+  h2{font-size:1.32rem}
+  pre.code code{font-size:.74rem}
+  table{font-size:.81rem}
+  .w-row{flex-direction:column; gap:3px}
+  .w-tag{margin-top:0}
+}
+
+@page{ size:A4; margin:0 }
+@media print{
+  html,body{ background:#080B12 !important; min-height:0 }
+  body{ background-image:none !important }
+  .wrap{ padding:0 }
+  .cover{ padding:28px 32px 22px }
+  main{ padding:0 32px }
+  .foot{ padding:20px 32px 30px }
+  .sec{ padding:20px 0 }
+  h1{ font-size:2.2rem } h2{ font-size:1.28rem }
+  .cover .grid-overlay{ display:none }
+  pre.code code{ font-size:8.2pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word }
+  pre.code.diagram code{ font-size:7.6pt; line-height:1.3; white-space:pre; word-break:normal; overflow-wrap:normal }
+  table{ font-size:.76rem }
+  .sec-head,h2,h3{ break-after:avoid }
+  .note,.why,ol.cards>li,tr,pre.code.diagram{ break-inside:avoid }
+}
+
+.sec[data-domain="deploy"]{--accent:var(--teal)}
+
+.tfile{background:var(--panel); border:1px solid var(--line);
+  border-inline-start:3px solid var(--accent); border-radius:14px;
+  padding:14px 16px 16px; margin:22px 0}
+.tf-head{display:flex; align-items:baseline; gap:12px; margin-bottom:8px; flex-wrap:wrap}
+.tf-name{font-family:'JetBrains Mono',monospace; direction:ltr; font-size:.9rem; font-weight:700;
+  color:#080B12; background:var(--accent); border-radius:7px; padding:3px 10px; flex:none}
+.tf-title{font-family:'Space Grotesk','Cairo',sans-serif; font-weight:600; color:#fff; font-size:1.02rem}
+.tf-note{margin:10px 0 4px; color:#E5ECF5; font-size:.95rem}
+.tfile pre.code{margin:10px 0}
+
+table.lines{font-size:.87rem; margin-top:10px}
+table.lines td.lcode{width:40%; direction:ltr; text-align:left; vertical-align:top; padding-top:11px}
+table.lines td.lcode code{white-space:pre-wrap; word-break:break-word; font-size:.79rem; line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <div class="grid-overlay"></div>
+  <div class="eyebrow">Terraform · Full Reference</div>
+  <h1>VProfile — كود Terraform كامل</h1>
+  <p class="sub">كل مورد في <b>ملف لوحده</b>. مش ملف واحد للشبكة كلها — الـ <span class="en">VPC</span> لوحده، الـ <span class="en">subnets</span> لوحدهم، وهكذا.</p>
+  <div class="meta">
+    <span class="chip">23 ملف</span>
+    <span class="chip">21 مورد</span>
+    <span class="chip">RDS Multi-AZ · ElastiCache · Amazon MQ</span>
+  </div>
+</header>
+
+<main>
+
+<section class="sec" data-domain="app">
+  <div class="sec-head"><span class="idx">00</span><h2>بنية المشروع</h2></div>
+  <pre class="code" dir="ltr"><code>vprofile-micro/
+│
+├── providers.tf              الاتصال بـ AWS
+├── variables.tf              كل المتغيرات
+├── terraform.tfvars          قيمك إنت (لا يُرفع على GitHub)
+│
+├── 01-vpc.tf                 الشبكة
+├── 02-subnets.tf
+├── 03-igw.tf
+├── 04-nat.tf
+├── 05-route-tables.tf
+├── 06-route-associations.tf
+│
+├── 07-sg-alb.tf              الأمان
+├── 08-sg-bastion.tf
+├── 09-sg-app.tf
+├── 10-sg-rds.tf
+├── 11-sg-cache.tf
+├── 12-sg-mq.tf
+│
+├── 13-rds.tf                 الخدمات المُدارة
+├── 14-elasticache.tf
+├── 15-amazonmq.tf
+│
+├── 16-route53-zone.tf        الأسماء
+├── 17-route53-records.tf
+│
+├── 18-bastion.tf             السيرفرات
+├── 19-app.tf
+│
+├── 20-target-group.tf        المدخل
+├── 21-alb.tf
+│
+└── templates/
+    └── tomcat_user_data.sh.tftpl</code></pre>
+  <p class="hint">الـ <span class="en">Terraform</span> <b>بيقرا كل ملفات <code>.tf</code> في الفولدر كأنها ملف واحد</b>. الأرقام والتقسيم <b>عشانك إنت</b> — الأداة مش بتهتم بالترتيب، هي بتستنتجه من الاعتماديات.</p>
+</section>
+
+<section class="sec" data-domain="deploy">
+  <div class="sec-head"><span class="idx">01</span><h2>الأساسيات</h2></div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">providers.tf</span><span class="tf-title">الاتصال بـ AWS</span></div>
+  <pre class="code" dir="ltr"><code>terraform {
+  required_version = &quot;&gt;= 1.6&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 5.0&quot;
+    }
+  }
+}
+
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = {
+      Project   = var.project
+      ManagedBy = &quot;Terraform&quot;
+      Owner     = &quot;ALnaqib&quot;
+    }
+  }
+}</code></pre>
+  <p class="tf-note">بيقول للـ <span class="en">Terraform</span>: نزّل الـ <span class="en">AWS provider</span>، واشتغل على <span class="en">eu-north-1</span>. والـ <code>default_tags</code> بتتحط <b>تلقائيًا على كل مورد</b> في المشروع.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>required_version = &quot;&gt;= 1.6&quot;</code></td><td>اشتغل بنسخة 1.6 أو أحدث.</td></tr><tr><td class="lcode"><code>version = &quot;~&gt; 5.0&quot;</code></td><td>أي نسخة <code>5.x</code> — بس مش <code>6.0</code>. بيحميك من تغييرات مفاجئة.</td></tr><tr><td class="lcode"><code>region = var.region</code></td><td>الـ <code>var.</code> معناها «هات القيمة من متغير».</td></tr><tr><td class="lcode"><code>default_tags { }</code></td><td>تاجات بتتحط على كل مورد من غير ما تكررها.</td></tr></tbody></table>
+  <p class="hint">مش هتكتب الـ <code>Access Key</code> هنا. الـ <span class="en">Terraform</span> بياخدها من <code>aws configure</code>. <b>عمرك ما تحط مفاتيح في الكود.</b></p>
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">variables.tf</span><span class="tf-title">كل المتغيرات</span></div>
+  <pre class="code" dir="ltr"><code>variable &quot;project&quot; {
+  description = &quot;Name prefix for every resource&quot;
+  type        = string
+  default     = &quot;vprofile&quot;
+}
+
+variable &quot;region&quot; {
+  type    = string
+  default = &quot;eu-north-1&quot;
+}
+
+variable &quot;azs&quot; {
+  description = &quot;Two AZs. Everything is spread across both — this IS the HA.&quot;
+  type        = list(string)
+  default     = [&quot;eu-north-1a&quot;, &quot;eu-north-1b&quot;]
+}
+
+variable &quot;vpc_cidr&quot; {
+  type    = string
+  default = &quot;10.0.0.0/16&quot;
+}
+
+variable &quot;public_subnet_cidrs&quot; {
+  type    = list(string)
+  default = [&quot;10.0.1.0/24&quot;, &quot;10.0.2.0/24&quot;]
+}
+
+variable &quot;private_subnet_cidrs&quot; {
+  type    = list(string)
+  default = [&quot;10.0.11.0/24&quot;, &quot;10.0.12.0/24&quot;]
+}
+
+variable &quot;key_name&quot; {
+  description = &quot;Existing EC2 key pair name (create it in the console once)&quot;
+  type        = string
+}
+
+variable &quot;my_ip&quot; {
+  description = &quot;Your public IP in CIDR form, e.g. 41.x.x.x/32 — for bastion SSH&quot;
+  type        = string
+}
+
+variable &quot;app_instance_type&quot; {
+  description = &quot;t3.small minimum — mvn build gets OOM-killed on t3.micro&quot;
+  type        = string
+  default     = &quot;t3.small&quot;
+}
+
+variable &quot;app_count&quot; {
+  description = &quot;Number of Tomcat instances. 2 = one per AZ = the HA requirement.&quot;
+  type        = number
+  default     = 2
+}
+
+variable &quot;db_name&quot; {
+  type    = string
+  default = &quot;accounts&quot;
+}
+
+variable &quot;db_username&quot; {
+  type    = string
+  default = &quot;admin&quot;
+}
+
+variable &quot;db_password&quot; {
+  description = &quot;RDS master password (8+ chars, no / @ \&quot; or spaces)&quot;
+  type        = string
+  sensitive   = true
+}
+
+variable &quot;db_instance_class&quot; {
+  type    = string
+  default = &quot;db.t3.micro&quot;
+}
+
+variable &quot;db_multi_az&quot; {
+  description = &quot;true = automatic failover to the standby in the other AZ&quot;
+  type        = bool
+  default     = true
+}
+
+variable &quot;mq_username&quot; {
+  description = &quot;Amazon MQ user. CANNOT be &#x27;guest&#x27; — AWS rejects it.&quot;
+  type        = string
+  default     = &quot;vprofileuser&quot;
+}
+
+variable &quot;mq_password&quot; {
+  description = &quot;12+ chars, no commas. AWS enforces this.&quot;
+  type        = string
+  sensitive   = true
+}
+
+variable &quot;mq_deployment_mode&quot; {
+  description = &quot;SINGLE_INSTANCE (cheap) or CLUSTER_MULTI_AZ (real HA, 3 nodes)&quot;
+  type        = string
+  default     = &quot;SINGLE_INSTANCE&quot;
+}
+
+variable &quot;app_repo&quot; {
+  type    = string
+  default = &quot;https://github.com/abdelrahmanonline4/sourcecodeseniorwr.git&quot;
+}
+
+variable &quot;app_repo_branch&quot; {
+  type    = string
+  default = &quot;Master&quot;
+}
+
+variable &quot;private_zone_name&quot; {
+  type    = string
+  default = &quot;vprofile.internal&quot;
+}</code></pre>
+  <p class="tf-note">كل حاجة ممكن تتغيّر في مكان واحد. لاحظ إن ٤ متغيرات <b>ملهاش <code>default</code></b> (<code>key_name</code>, <code>my_ip</code>, <code>db_password</code>, <code>mq_password</code>) — دول <b>إنت</b> اللي بتديهم قيمة.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>type = string / number / bool</code></td><td>نوع القيمة.</td></tr><tr><td class="lcode"><code>type = list(string)</code></td><td>قايمة نصوص — زي <code>azs</code> و<code>public_subnet_cidrs</code>.</td></tr><tr><td class="lcode"><code>default</code></td><td>القيمة الافتراضية. <b>لو مش موجودة، الـ Terraform هيسألك عليها.</b></td></tr><tr><td class="lcode"><code>sensitive = true</code></td><td>يخبّي القيمة من الشاشة. <b>تحذير: مش بيشفّرها في الـ state.</b></td></tr><tr><td class="lcode"><code>mq_instance_type</code></td><td><b>مهم:</b> <code>mq.t3.micro</code> ده لـ ActiveMQ — <b>RabbitMQ بيرفضه</b>. الافتراضي هنا <code>mq.m7g.medium</code>.</td></tr></tbody></table>
+  
+</div>
+
+  <div class="tfile">
+    <div class="tf-head"><span class="tf-name">terraform.tfvars</span><span class="tf-title">قيمك إنت</span></div>
+    <pre class="code" dir="ltr"><code>key_name    = &quot;vprofile-key&quot;
+my_ip       = &quot;41.35.20.10/32&quot;
+db_password = &quot;VprofileDB2026x&quot;
+mq_password = &quot;VprofileMQpass2026&quot;</code></pre>
+    <p class="tf-note">الملف ده فيه <b>باسوردات</b>. <b>عمره ما يروح <span class="en">GitHub</span></b> — حطه في الـ <code>.gitignore</code>.</p>
+    <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody>
+      <tr><td class="lcode"><code>key_name</code></td><td>اسم الـ Key Pair اللي عملته في الـ Console.</td></tr>
+      <tr><td class="lcode"><code>my_ip</code></td><td>من <code>curl ifconfig.me</code> + <code>/32</code>. ده اللي هيسمحلك تعمل SSH — ومحدش غيرك.</td></tr>
+      <tr><td class="lcode"><code>db_password</code></td><td>٨ حروف+، من غير <code>/</code> ولا <code>@</code> ولا مسافات.</td></tr>
+      <tr><td class="lcode"><code>mq_password</code></td><td><b>١٢ حرف+ ومن غير فاصلة</b> — AWS بترفض غير كده.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section class="sec" data-domain="net">
+  <div class="sec-head"><span class="idx">02</span><h2>الشبكة — ٦ ملفات</h2></div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">01-vpc.tf</span><span class="tf-title">الشبكة المعزولة</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_vpc&quot; &quot;main&quot; {
+  cidr_block           = var.vpc_cidr
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+  tags                 = { Name = &quot;${var.project}-vpc&quot; }
+}
+
+output &quot;step01_vpc_id&quot; {
+  value = aws_vpc.main.id
+}</code></pre>
+  <p class="tf-note">أول مورد في المشروع. الحاوية اللي كل حاجة تانية هتتولد جوّاها.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>cidr_block = var.vpc_cidr</code></td><td><code>10.0.0.0/16</code> = حوالي ٦٥ ألف عنوان.</td></tr><tr><td class="lcode"><code>enable_dns_hostnames = true</code></td><td><b>مهم جدًا.</b> من غيره أسماء الـ RDS والـ Route 53 <b>مش هتتحل</b>.</td></tr><tr><td class="lcode"><code>${var.project}-vpc</code></td><td>الـ <code>${{...}}</code> بتحط قيمة المتغير → <code>vprofile-vpc</code>.</td></tr></tbody></table>
+  
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">02-subnets.tf</span><span class="tf-title">تقسيم الشبكة</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_subnet&quot; &quot;public&quot; {
+  count                   = 2
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = var.public_subnet_cidrs[count.index]
+  availability_zone       = var.azs[count.index]
+  map_public_ip_on_launch = true
+  tags                    = { Name = &quot;${var.project}-public-${count.index + 1}&quot; }
+}
+
+resource &quot;aws_subnet&quot; &quot;private&quot; {
+  count             = 2
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = var.private_subnet_cidrs[count.index]
+  availability_zone = var.azs[count.index]
+  tags              = { Name = &quot;${var.project}-private-${count.index + 1}&quot; }
+}
+
+output &quot;step02_public_subnets&quot; {
+  value = aws_subnet.public[*].id
+}
+
+output &quot;step02_private_subnets&quot; {
+  value = aws_subnet.private[*].id
+}</code></pre>
+  <p class="tf-note">٤ <span class="en">subnets</span>: اتنين عامة واتنين خاصة، موزّعين على <span class="en">AZ</span>-تين. <b>وده أساس الـ <span class="en">HA</span> كله.</b></p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>count = 2</code></td><td>«اعمل نسختين» — بدل ما تكتب نفس البلوك مرتين.</td></tr><tr><td class="lcode"><code>count.index</code></td><td>رقم النسخة: <b>0</b> للأولى، <b>1</b> للتانية.</td></tr><tr><td class="lcode"><code>var.azs[count.index]</code></td><td>النسخة 0 في <code>1a</code>، والنسخة 1 في <code>1b</code>. <b>ده اللي بيعمل الـ HA.</b></td></tr><tr><td class="lcode"><code>map_public_ip_on_launch</code></td><td>أي سيرفر في الـ subnet ده ياخد IP عام تلقائيًا.</td></tr></tbody></table>
+  <p class="hint">النتيجة: <code>aws_subnet.public[0]</code> و<code>aws_subnet.public[1]</code>. ولو عايز الاتنين مرة واحدة: <code>aws_subnet.public[*].id</code>.</p>
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">03-igw.tf</span><span class="tf-title">بوابة الإنترنت</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_internet_gateway&quot; &quot;igw&quot; {
+  vpc_id = aws_vpc.main.id
+  tags   = { Name = &quot;${var.project}-igw&quot; }
+}
+
+output &quot;step03_igw_id&quot; {
+  value = aws_internet_gateway.igw.id
+}</code></pre>
+  <p class="tf-note">الباب الوحيد بين الـ <span class="en">VPC</span> والإنترنت. مجرد ما تكتب <code>vpc_id</code> جواه، بيتربط تلقائيًا.</p>
+  
+  
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">04-nat.tf</span><span class="tf-title">خروج للنت للسيرفرات الخاصة</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_eip&quot; &quot;nat&quot; {
+  domain = &quot;vpc&quot;
+  tags   = { Name = &quot;${var.project}-nat-eip&quot; }
+}
+
+resource &quot;aws_nat_gateway&quot; &quot;nat&quot; {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.public[0].id
+  tags          = { Name = &quot;${var.project}-nat&quot; }
+
+  depends_on = [aws_internet_gateway.igw]
+}
+
+output &quot;step04_nat_public_ip&quot; {
+  value = aws_eip.nat.public_ip
+}</code></pre>
+  <p class="tf-note">بيخلّي السيرفرات الخاصة <b>تنزّل</b> حاجات (<code>dnf</code>, <code>git</code>, <code>mvn</code>) من غير ما حد يوصلها من بره. <b>اتجاه واحد.</b></p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>subnet_id = aws_subnet.public[0].id</code></td><td><b>أهم سطر في الملف.</b> بيحط الـ NAT في <b>subnet عام</b> — وبكده بيبقى نوعه <code>Zonal</code>.</td></tr><tr><td class="lcode"><code>depends_on = [aws_internet_gateway.igw]</code></td><td>«متعملش الـ NAT قبل الـ IGW» — لأن الـ NAT نفسه محتاج الـ IGW عشان يطلع نت.</td></tr><tr><td class="lcode"><code>aws_eip / domain = &quot;vpc&quot;</code></td><td>عنوان IP عام ثابت للـ NAT.</td></tr></tbody></table>
+  <div class="why"><div class="w-row"><span class="w-tag t-why">ليه <code>subnet_id</code> مهم؟</span><div>الـ <span class="en">Console</span> بقى بيعمل الـ <span class="en">NAT</span> افتراضيًا بوضع <b><span class="en">Regional</span></b> الجديد — اللي <b>مش بيقعد في <span class="en">subnet</span> خالص</b>، وبيستخدم <span class="en">route table</span> خاص بيه مبيتحطش فيه طريق للنت تلقائيًا. النتيجة: بيقول <span class="en">Available</span> وهو <b>بيرمي ١٠٠٪ من الباكتس</b>. <b>ضيّع مننا ساعتين في المشروع الأول.</b> الكود بيجبرك تحدّد الـ <code>subnet_id</code> — فالمشكلة <b>مستحيل تحصل</b>.</div></div></div>
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">05-route-tables.tf</span><span class="tf-title">الطرق</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_route_table&quot; &quot;public&quot; {
+  vpc_id = aws_vpc.main.id
+
+  route {
+    cidr_block = &quot;0.0.0.0/0&quot;
+    gateway_id = aws_internet_gateway.igw.id
+  }
+
+  tags = { Name = &quot;${var.project}-public-rt&quot; }
+}
+
+resource &quot;aws_route_table&quot; &quot;private&quot; {
+  vpc_id = aws_vpc.main.id
+
+  route {
+    cidr_block     = &quot;0.0.0.0/0&quot;
+    nat_gateway_id = aws_nat_gateway.nat.id
+  }
+
+  tags = { Name = &quot;${var.project}-private-rt&quot; }
+}</code></pre>
+  <p class="tf-note">جدولين: العام بيوجّه النت للـ <span class="en">IGW</span>، والخاص بيوجّهه للـ <span class="en">NAT</span>.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>route { }</code></td><td>بلوك <b>جوّه</b> المورد (مش مورد لوحده). معناه: «الرايح لـ X، ابعته لـ Y».</td></tr><tr><td class="lcode"><code>cidr_block = &quot;0.0.0.0/0&quot;</code></td><td>«أي مكان في العالم» = الإنترنت.</td></tr><tr><td class="lcode"><code>gateway_id vs nat_gateway_id</code></td><td>العام بيستخدم <code>gateway_id</code> (للـ IGW)، والخاص <code>nat_gateway_id</code>.</td></tr></tbody></table>
+  <p class="hint">لحد دلوقتي الجداول <b>مش مربوطة بأي <span class="en">subnet</span></b> — يعني ملهاش أي تأثير. الربط في الملف اللي بعده.</p>
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">06-route-associations.tf</span><span class="tf-title">الربط ★</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_route_table_association&quot; &quot;public&quot; {
+  count          = 2
+  subnet_id      = aws_subnet.public[count.index].id
+  route_table_id = aws_route_table.public.id
+}
+
+resource &quot;aws_route_table_association&quot; &quot;private&quot; {
+  count          = 2
+  subnet_id      = aws_subnet.private[count.index].id
+  route_table_id = aws_route_table.private.id
+}</code></pre>
+  <p class="tf-note"><b>دي الخطوة اللي بتخلق «عام» و«خاص» فعلاً.</b></p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>aws_route_table_association</code></td><td>بتربط جدول بـ subnet. <b>من غيرها الجدول موجود بس مش شغّال.</b></td></tr></tbody></table>
+  <div class="why"><div class="w-row"><span class="w-tag t-why">أهم مفهوم في الشبكة كلها</span><div>الـ <span class="en">subnet</span> <b>مش</b> بيبقى عام لأنك سمّيته <code>public</code>. هو بيبقى عام <b>لأن الـ <span class="en">route table</span> بتاعته فيها طريق للـ <span class="en">IGW</span></b>.<br><br>الاسم مجرد <span class="en">tag</span> — <b>ملوش أي تأثير تقني</b>.</div></div></div>
+</div>
+</section>
+
+<section class="sec" data-domain="warn">
+  <div class="sec-head"><span class="idx">03</span><h2>الأمان — ٦ ملفات</h2></div>
+  <p>واحد لكل طبقة. <b>والفكرة الأساسية: الـ <span class="en">source</span> دايمًا <span class="en">security group</span> تاني — مش <span class="en">IP</span>.</b></p>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">07-sg-alb.tf</span><span class="tf-title">المدخل العام</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_security_group&quot; &quot;alb&quot; {
+  name        = &quot;${var.project}-alb-sg&quot;
+  description = &quot;Public entry point&quot;
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    description = &quot;HTTP from anywhere&quot;
+    from_port   = 80
+    to_port     = 80
+    protocol    = &quot;tcp&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = &quot;-1&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+
+  tags = { Name = &quot;${var.project}-alb-sg&quot; }
+}</code></pre>
+  <p class="tf-note">الوحيد المفتوح للعالم. كل اللي بعده هيبقى مقفول على <span class="en">SG</span> تاني.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>cidr_blocks = [&quot;0.0.0.0/0&quot;]</code></td><td>أي حد في العالم يقدر يوصل بورت 80.</td></tr><tr><td class="lcode"><code>egress protocol = &quot;-1&quot;</code></td><td><code>-1</code> = كل البروتوكولات.</td></tr></tbody></table>
+  
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">08-sg-bastion.tf</span><span class="tf-title">مدخل الصيانة</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_security_group&quot; &quot;bastion&quot; {
+  name        = &quot;${var.project}-bastion-sg&quot;
+  description = &quot;SSH from my IP only&quot;
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    description = &quot;SSH from my IP&quot;
+    from_port   = 22
+    to_port     = 22
+    protocol    = &quot;tcp&quot;
+    cidr_blocks = [var.my_ip]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = &quot;-1&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+
+  tags = { Name = &quot;${var.project}-bastion-sg&quot; }
+}</code></pre>
+  <p class="tf-note"><span class="en">SSH</span> من <b>جهازك إنت بس</b>.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>cidr_blocks = [var.my_ip]</code></td><td><b>مش <code>0.0.0.0/0</code>.</b> لو فتحته للعالم، أي حد يقدر يجرب يخش على سيرفراتك.</td></tr></tbody></table>
+  
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">09-sg-app.tf</span><span class="tf-title">الـ Tomcat ★</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_security_group&quot; &quot;app&quot; {
+  name        = &quot;${var.project}-app-sg&quot;
+  description = &quot;Tomcat: 8080 from the ALB only&quot;
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    description     = &quot;8080 from ALB ONLY&quot;
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = &quot;tcp&quot;
+    security_groups = [aws_security_group.alb.id]
+  }
+
+  ingress {
+    description     = &quot;SSH from bastion ONLY&quot;
+    from_port       = 22
+    to_port         = 22
+    protocol        = &quot;tcp&quot;
+    security_groups = [aws_security_group.bastion.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = &quot;-1&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+
+  tags = { Name = &quot;${var.project}-app-sg&quot; }
+}</code></pre>
+  <p class="tf-note"><b>أهم ملف أمني في المشروع.</b> لاحظ إن الـ <span class="en">source</span> <b>مش <span class="en">IP</span></b>.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>security_groups = [aws_security_group.alb.id]</code></td><td><b>الـ source هو SG تاني.</b> يعني: «أي سيرفر لابس الـ <code>alb-sg</code> مسموحله يدخل» — من غير ما تعرف عنوانه.</td></tr><tr><td class="lcode"><code>from bastion for SSH</code></td><td>الدخول للصيانة من الـ bastion بس.</td></tr><tr><td class="lcode"><code>egress 0.0.0.0/0</code></td><td>محتاج يطلع نت (عبر الـ NAT) عشان <code>dnf</code> و<code>mvn</code>.</td></tr></tbody></table>
+  <div class="why"><div class="w-row"><span class="w-tag t-why">الفايدة</span><div>لو ضفت <span class="en">Tomcat</span> تالت بكرة، بياخد كل الصلاحيات <b>تلقائيًا</b> بمجرد ما تلبّسه الـ <code>app-sg</code>. مش هتعدّل أي قاعدة.</div></div>
+     <div class="w-row"><span class="w-tag t-dep">ملحوظة</span><div>الـ <span class="en">SG</span> <b><span class="en">stateful</span></b>: لو سمحت بالدخول على بورت، <b>الرد بيرجع تلقائي</b> — مش محتاج تفتح <span class="en">egress</span> علشانه.</div></div></div>
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">10-sg-rds.tf</span><span class="tf-title">قاعدة البيانات</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_security_group&quot; &quot;rds&quot; {
+  name        = &quot;${var.project}-rds-sg&quot;
+  description = &quot;MySQL 3306 from the app only&quot;
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port       = 3306
+    to_port         = 3306
+    protocol        = &quot;tcp&quot;
+    security_groups = [aws_security_group.app.id]
+  }
+
+  ingress {
+    from_port       = 3306
+    to_port         = 3306
+    protocol        = &quot;tcp&quot;
+    security_groups = [aws_security_group.bastion.id]
+  }
+
+  tags = { Name = &quot;${var.project}-rds-sg&quot; }
+}</code></pre>
+  <p class="tf-note">بورت <code>3306</code> من الـ <code>app-sg</code> <b>+ من الـ <code>bastion-sg</code></b>.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>from bastion-sg</code></td><td><b>ضروري.</b> من غيره <b>مش هتقدر تحمّل <code>db_backup.sql</code></b> في الـ RDS.</td></tr></tbody></table>
+  
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">11-sg-cache.tf</span><span class="tf-title">الكاش</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_security_group&quot; &quot;cache&quot; {
+  name        = &quot;${var.project}-cache-sg&quot;
+  description = &quot;Memcached 11211 from the app only&quot;
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port       = 11211
+    to_port         = 11211
+    protocol        = &quot;tcp&quot;
+    security_groups = [aws_security_group.app.id]
+  }
+
+  tags = { Name = &quot;${var.project}-cache-sg&quot; }
+}</code></pre>
+  <p class="tf-note">بورت <code>11211</code> من الـ <code>app-sg</code> بس.</p>
+  
+  
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">12-sg-mq.tf</span><span class="tf-title">الطابور ⚠</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_security_group&quot; &quot;mq&quot; {
+  name        = &quot;${var.project}-mq-sg&quot;
+  description = &quot;Amazon MQ: 5671 (AMQPS/TLS) - NOT 5672&quot;
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    description     = &quot;AMQPS from the app. Amazon MQ is TLS-only.&quot;
+    from_port       = 5671
+    to_port         = 5671
+    protocol        = &quot;tcp&quot;
+    security_groups = [aws_security_group.app.id]
+  }
+
+  ingress {
+    from_port       = 443
+    to_port         = 443
+    protocol        = &quot;tcp&quot;
+    security_groups = [aws_security_group.bastion.id]
+  }
+
+  tags = { Name = &quot;${var.project}-mq-sg&quot; }
+}</code></pre>
+  <p class="tf-note">بورت <b><code>5671</code></b> — <b>مش <code>5672</code></b>.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>from_port = 5671</code></td><td><b>الـ Amazon MQ بـ TLS بس.</b> مفيش <code>5672</code> عادي أصلاً.</td></tr><tr><td class="lcode"><code>443 from bastion</code></td><td>الـ web console بتاع RabbitMQ (اختياري).</td></tr></tbody></table>
+  
+</div>
+</section>
+
+<section class="sec" data-domain="svc">
+  <div class="sec-head"><span class="idx">04</span><h2>الخدمات المُدارة — ٣ ملفات</h2></div>
+  <p>دي اللي المشروع كله عشانها. الـ <code>db01</code> و<code>mc01</code> و<code>rmq01</code> <b>اختفوا خالص</b>.</p>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">13-rds.tf</span><span class="tf-title">قاعدة البيانات المُدارة ★</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_db_subnet_group&quot; &quot;main&quot; {
+  name       = &quot;${var.project}-db-subnet-group&quot;
+  subnet_ids = aws_subnet.private[*].id
+  tags       = { Name = &quot;${var.project}-db-subnet-group&quot; }
+}
+
+resource &quot;aws_db_instance&quot; &quot;mysql&quot; {
+  identifier     = &quot;${var.project}-mysql&quot;
+  engine         = &quot;mysql&quot;
+  engine_version = &quot;8.0&quot;
+  instance_class = var.db_instance_class
+
+  allocated_storage     = 20
+  max_allocated_storage = 50
+  storage_type          = &quot;gp3&quot;
+  storage_encrypted     = true
+
+  db_name  = var.db_name
+  username = var.db_username
+  password = var.db_password
+
+  db_subnet_group_name   = aws_db_subnet_group.main.name
+  vpc_security_group_ids = [aws_security_group.rds.id]
+  publicly_accessible    = false
+
+  multi_az = var.db_multi_az
+
+  backup_retention_period = 1
+  skip_final_snapshot     = true
+  deletion_protection     = false
+  apply_immediately       = true
+
+  tags = { Name = &quot;${var.project}-rds&quot; }
+}
+
+output &quot;step13_rds_endpoint&quot; {
+  value = aws_db_instance.mysql.address
+}
+
+output &quot;step13_rds_multi_az&quot; {
+  value = aws_db_instance.mysql.multi_az
+}</code></pre>
+  <p class="tf-note">بديل <code>db01</code>. <b>وسطر واحد فيه هو المشروع كله.</b></p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>aws_db_subnet_group</code></td><td>«تقدر تعيش في الـ subnets دي». <b>لازم AZ مختلفة</b> عشان الـ Multi-AZ يشتغل.</td></tr><tr><td class="lcode"><code>multi_az = var.db_multi_az</code></td><td><b>ده المشروع كله في سطر.</b> نسخة standby في AZ تانية + <b>failover تلقائي</b>.</td></tr><tr><td class="lcode"><code>db_name = var.db_name</code></td><td>بيعمل schema اسمها <code>accounts</code> — <b>بس فاضية!</b> مش هيحمّل <code>db_backup.sql</code>.</td></tr><tr><td class="lcode"><code>publicly_accessible = false</code></td><td>محدش من الإنترنت يوصلها.</td></tr><tr><td class="lcode"><code>skip_final_snapshot = true</code></td><td>وقت المسح، متعملش نسخة احتياطية. <b>للتجارب بس.</b></td></tr></tbody></table>
+  <div class="why"><div class="w-row"><span class="w-tag t-why"><code>multi_az = true</code></span><div>في المشروع الأول، قاعدة البيانات كانت على <span class="en">EC2</span> — لو وقعت، <b>التطبيق كله يقع</b> مهما كان عندك كام <span class="en">Tomcat</span>. السطر ده بيشيل <b>أكبر نقطة فشل</b> في التصميم القديم.</div></div>
+     <div class="w-row"><span class="w-tag t-risk">بس انتبه</span><div>الـ <span class="en">database</span> بتتعمل <b>فاضية</b>. لازم تحمّل <code>db_backup.sql</code> بنفسك من الـ <span class="en">bastion</span> — وإلا الـ <span class="en">login</span> هيفشل <b>من غير أي رسالة خطأ</b>.</div></div></div>
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">14-elasticache.tf</span><span class="tf-title">الكاش المُدار</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_elasticache_subnet_group&quot; &quot;main&quot; {
+  name       = &quot;${var.project}-cache-subnet-group&quot;
+  subnet_ids = aws_subnet.private[*].id
+}
+
+resource &quot;aws_elasticache_cluster&quot; &quot;memcached&quot; {
+  cluster_id           = &quot;${var.project}-memcached&quot;
+  engine               = &quot;memcached&quot;
+  node_type            = &quot;cache.t3.micro&quot;
+  num_cache_nodes      = 1
+  port                 = 11211
+  parameter_group_name = &quot;default.memcached1.6&quot;
+
+  subnet_group_name  = aws_elasticache_subnet_group.main.name
+  security_group_ids = [aws_security_group.cache.id]
+
+  tags = { Name = &quot;${var.project}-memcached&quot; }
+}
+
+output &quot;step14_cache_endpoint&quot; {
+  value = aws_elasticache_cluster.memcached.cluster_address
+}</code></pre>
+  <p class="tf-note">بديل <code>mc01</code>.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>num_cache_nodes = 1</code></td><td><b>واحد عن قصد.</b> مكتبة <code>spymemcached</code> في التطبيق <b>مفيهاش auto-discovery</b> — فلو عملت أكتر من node مش هيعرف يوزّع عليهم.</td></tr></tbody></table>
+  
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">15-amazonmq.tf</span><span class="tf-title">الطابور المُدار ⚠</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_mq_broker&quot; &quot;rabbit&quot; {
+  broker_name = &quot;${var.project}-rabbitmq&quot;
+
+  engine_type        = &quot;RabbitMQ&quot;
+  engine_version     = &quot;3.13&quot;
+  host_instance_type = &quot;mq.m7g.medium&quot;
+
+  deployment_mode = var.mq_deployment_mode
+  subnet_ids = var.mq_deployment_mode == &quot;CLUSTER_MULTI_AZ&quot; ? (
+    aws_subnet.private[*].id
+    ) : (
+    [aws_subnet.private[0].id]
+  )
+
+  security_groups            = [aws_security_group.mq.id]
+  publicly_accessible        = false
+  auto_minor_version_upgrade = true
+
+  user {
+    username = var.mq_username
+    password = var.mq_password
+  }
+
+  tags = { Name = &quot;${var.project}-mq&quot; }
+}
+
+locals {
+  mq_endpoint_raw = aws_mq_broker.rabbit.instances[0].endpoints[0]
+  mq_host         = split(&quot;:&quot;, replace(local.mq_endpoint_raw, &quot;amqps://&quot;, &quot;&quot;))[0]
+  mq_port         = 5671
+}
+
+output &quot;step15_mq_endpoint&quot; {
+  value = local.mq_endpoint_raw
+}
+
+output &quot;step15_mq_console&quot; {
+  value = aws_mq_broker.rabbit.instances[0].console_url
+}</code></pre>
+  <p class="tf-note">بديل <code>rmq01</code>. <b>وفيه تلات ألغام.</b></p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>host_instance_type</code></td><td><b>لغم ١:</b> <code>mq.t3.micro</code> ده لـ <b>ActiveMQ</b> — الـ RabbitMQ <b>بيرفضه</b>. استخدم <code>mq.m7g.medium</code>.</td></tr><tr><td class="lcode"><code>username</code></td><td><b>لغم ٢:</b> <b>مينفعش <code>guest</code>!</b> AWS بترفضه. والباسورد ١٢ حرف+ من غير فاصلة.</td></tr><tr><td class="lcode"><code>condition ? a : b</code></td><td>شرط: لو الـ mode = cluster، هات الـ subnets الاتنين؛ غير كده، واحد بس.</td></tr><tr><td class="lcode"><code>locals { }</code></td><td>قيم محسوبة بتستخدمها في أكتر من مكان.</td></tr><tr><td class="lcode"><code>replace(..., &quot;amqps://&quot;, &quot;&quot;)</code></td><td>الـ endpoint بيرجع <code>amqps://b-xxx.mq.aws.com:5671</code> — ده بيشيل الـ scheme.</td></tr><tr><td class="lcode"><code>split(&quot;:&quot;, ...)[0]</code></td><td>وده بيقص عند الـ <code>:</code> → الاسم بس من غير البورت (عشان الـ CNAME).</td></tr></tbody></table>
+  <div class="why"><div class="w-row"><span class="w-tag t-risk">لغم ٣ — الأخطر</span><div>الـ <span class="en">Amazon MQ</span> بيشتغل <b><span class="en">TLS</span> بس</b> على <code>5671</code>. وكود الـ <span class="en">Java</span> بتاع التطبيق بيفتح اتصال <b>عادي من غير تشفير</b> → <b>عمره ما هيتصل</b>. الحل في ملف الـ <code>templates</code>.</div></div></div>
+</div>
+</section>
+
+<section class="sec" data-domain="trouble">
+  <div class="sec-head"><span class="idx">05</span><h2>الأسماء — ملفين</h2></div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">16-route53-zone.tf</span><span class="tf-title">المنطقة الخاصة</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_route53_zone&quot; &quot;private&quot; {
+  name = var.private_zone_name
+
+  vpc {
+    vpc_id = aws_vpc.main.id
+  }
+
+  tags = { Name = &quot;${var.project}-private-zone&quot; }
+}</code></pre>
+  <p class="tf-note">أسماء بتتحل <b>من جوّه الـ <span class="en">VPC</span> بس</b>. من بره كأنها مش موجودة.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>vpc { vpc_id = ... }</code></td><td><b>الربط ده</b> هو اللي بيخلّيها تشتغل. من غيره الـ zone موجودة بس ملهاش لازمة.</td></tr></tbody></table>
+  
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">17-route53-records.tf</span><span class="tf-title">السجلات — CNAME مش A ★</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_route53_record&quot; &quot;db&quot; {
+  zone_id = aws_route53_zone.private.zone_id
+  name    = &quot;db.${var.private_zone_name}&quot;
+  type    = &quot;CNAME&quot;
+  ttl     = 60
+  records = [aws_db_instance.mysql.address]
+}
+
+resource &quot;aws_route53_record&quot; &quot;cache&quot; {
+  zone_id = aws_route53_zone.private.zone_id
+  name    = &quot;cache.${var.private_zone_name}&quot;
+  type    = &quot;CNAME&quot;
+  ttl     = 60
+  records = [aws_elasticache_cluster.memcached.cluster_address]
+}
+
+resource &quot;aws_route53_record&quot; &quot;mq&quot; {
+  zone_id = aws_route53_zone.private.zone_id
+  name    = &quot;mq.${var.private_zone_name}&quot;
+  type    = &quot;CNAME&quot;
+  ttl     = 60
+  records = [local.mq_host]
+}
+
+output &quot;step17_internal_dns&quot; {
+  value = {
+    db    = aws_route53_record.db.name
+    cache = aws_route53_record.cache.name
+    mq    = aws_route53_record.mq.name
+  }
+}</code></pre>
+  <p class="tf-note"><b>أهم درس مفاهيمي في المشروع كله.</b></p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>type = &quot;CNAME&quot;</code></td><td><b>مش <code>A</code>!</b> معناه: «الاسم ده بيشاور على <b>اسم</b> تاني».</td></tr><tr><td class="lcode"><code>records = [aws_db_instance.mysql.address]</code></td><td>بياخد الـ endpoint <b>أوتوماتيك</b>. إنت مش هتنسخه بإيدك.</td></tr><tr><td class="lcode"><code>ttl = 60</code></td><td>رقم صغير <b>عشان الـ failover يتلقط بسرعة</b>.</td></tr></tbody></table>
+  <div class="why">
+     <div class="w-row"><span class="w-tag t-why">ليه اتغيّر عن المشروع الأول؟</span><div>هناك عملنا <span class="en">A</span> على <span class="en">IPs</span> <b>إحنا</b> اخترناها (<code>10.0.11.10</code>). دلوقتي الخدمة المُدارة <b>مبتديكش <span class="en">IP</span></b> — بتديك <b>اسم</b>، <b>والـ <span class="en">IP</span> ورا الاسم ده بيتغيّر</b>.</div></div>
+     <div class="w-row"><span class="w-tag t-risk">بيتغيّر إمتى؟</span><div><b>وقت الـ <span class="en">RDS failover</span></b> — يعني في اللحظة اللي الـ <span class="en">HA</span> بيشتغل فيها. لو ثبّتّ سجل <span class="en">A</span>، <b>بتكون بنيت <span class="en">HA</span> وكسرته في نفس اليوم</b>.</div></div></div>
+</div>
+</section>
+
+<section class="sec" data-domain="build">
+  <div class="sec-head"><span class="idx">06</span><h2>السيرفرات — ملفين</h2></div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">18-bastion.tf</span><span class="tf-title">مدخل الصيانة</span></div>
+  <pre class="code" dir="ltr"><code>data &quot;aws_ami&quot; &quot;centos9&quot; {
+  most_recent = true
+  owners      = [&quot;125523088429&quot;]
+
+  filter {
+    name   = &quot;name&quot;
+    values = [&quot;CentOS Stream 9 x86_64*&quot;]
+  }
+  filter {
+    name   = &quot;architecture&quot;
+    values = [&quot;x86_64&quot;]
+  }
+}
+
+data &quot;aws_ami&quot; &quot;amazon_linux&quot; {
+  most_recent = true
+  owners      = [&quot;amazon&quot;]
+  filter {
+    name   = &quot;name&quot;
+    values = [&quot;al2023-ami-2023.*-x86_64&quot;]
+  }
+}
+
+resource &quot;aws_instance&quot; &quot;bastion&quot; {
+  ami                         = data.aws_ami.amazon_linux.id
+  instance_type               = &quot;t3.micro&quot;
+  subnet_id                   = aws_subnet.public[0].id
+  vpc_security_group_ids      = [aws_security_group.bastion.id]
+  key_name                    = var.key_name
+  associate_public_ip_address = true
+
+  tags = { Name = &quot;${var.project}-bastion&quot; }
+}
+
+output &quot;bastion_ssh&quot; {
+  value = &quot;ssh -i ${var.key_name}.pem ec2-user@${aws_instance.bastion.public_ip}&quot;
+}</code></pre>
+  <p class="tf-note">السيرفر الوحيد اللي ليه <span class="en">IP</span> عام. منه بتدخل على كل حاجة تانية.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>data &quot;aws_ami&quot;</code></td><td><b>ده مش <code>resource</code> — ده <code>data</code>.</b> الفرق: الـ resource <b>بيعمل</b> حاجة، والـ data <b>بيدوّر</b> على حاجة موجودة.</td></tr><tr><td class="lcode"><code>most_recent = true</code></td><td>هات أحدث نسخة من الصورة.</td></tr><tr><td class="lcode"><code>owners = [&quot;125523088429&quot;]</code></td><td>حساب CentOS الرسمي — عشان متجيبش صورة من حد مجهول.</td></tr><tr><td class="lcode"><code>associate_public_ip_address</code></td><td>الـ bastion لازم ياخد IP عام — هو المدخل بتاعك.</td></tr></tbody></table>
+  
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">19-app.tf</span><span class="tf-title">سيرفرات Tomcat ★</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_instance&quot; &quot;app&quot; {
+  count         = var.app_count
+  ami           = data.aws_ami.centos9.id
+  instance_type = var.app_instance_type
+
+  subnet_id              = aws_subnet.private[count.index % 2].id
+  vpc_security_group_ids = [aws_security_group.app.id]
+  key_name               = var.key_name
+
+  user_data = templatefile(&quot;${path.module}/templates/tomcat_user_data.sh.tftpl&quot;, {
+    repo_url    = var.app_repo
+    repo_branch = var.app_repo_branch
+
+    db_host     = aws_route53_record.db.name
+    db_name     = var.db_name
+    db_user     = var.db_username
+    db_password = var.db_password
+
+    cache_host = aws_route53_record.cache.name
+
+    mq_host     = aws_route53_record.mq.name
+    mq_port     = local.mq_port
+    mq_user     = var.mq_username
+    mq_password = var.mq_password
+
+    load_schema = count.index == 0
+  })
+
+  depends_on = [
+    aws_db_instance.mysql,
+    aws_elasticache_cluster.memcached,
+    aws_mq_broker.rabbit,
+    aws_nat_gateway.nat,
+    aws_route53_record.db,
+    aws_route53_record.cache,
+    aws_route53_record.mq,
+  ]
+
+  tags = { Name = &quot;${var.project}-app-${count.index + 1}&quot; }
+}
+
+output &quot;app_private_ips&quot; {
+  description = &quot;Hop to these from the bastion (user: centos)&quot;
+  value       = aws_instance.app[*].private_ip
+}</code></pre>
+  <p class="tf-note">الـ <span class="en">EC2</span> الوحيدة اللي فضلت في المشروع. اتنين — واحد لكل <span class="en">AZ</span>.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>count = var.app_count</code></td><td><code>2</code>. واحد لكل AZ.</td></tr><tr><td class="lcode"><code>aws_subnet.private[count.index % 2].id</code></td><td><code>%</code> = باقي القسمة. السيرفر 0 → subnet 0، والسيرفر 1 → subnet 1. <b>وده اللي بيوزّعهم على AZ مختلفة = الـ HA.</b></td></tr><tr><td class="lcode"><code>templatefile(path, { ... })</code></td><td>بياخد ملف الـ template، بيحط فيه القيم، وبيطلع سكريبت جاهز.</td></tr><tr><td class="lcode"><code>db_host = aws_route53_record.db.name</code></td><td>بيبعت <code>db.vprofile.internal</code> — <b>مش</b> الـ endpoint بتاع RDS. التطبيق <b>مش بيعرف</b> إنه بيكلّم RDS.</td></tr><tr><td class="lcode"><code>load_schema = count.index == 0</code></td><td><b>true</b> للسيرفر الأول بس. <b>ده اللي بيمنع التصادم.</b></td></tr><tr><td class="lcode"><code>depends_on = [ ... ]</code></td><td>قايمة الحاجات اللي لازم تخلص <b>قبل</b> السيرفر ده يقوم.</td></tr></tbody></table>
+  <div class="why">
+     <div class="w-row"><span class="w-tag t-why">ليه <code>depends_on</code> هنا بالذات؟</span><div>الـ <span class="en">Terraform</span> عادةً بيعرف الترتيب لوحده من الإشارات. <b>بس هنا الاعتمادية مخبّية جوّه سكريبت <span class="en">bash</span></b> — والـ <span class="en">Terraform</span> <b>مش بيقرا السكريبت</b>! هو مش عارف إن <code>mysql -h db.vprofile.internal</code> محتاجة <span class="en">RDS</span> تكون موجودة.</div></div>
+     <div class="w-row"><span class="w-tag t-risk">من غيرها</span><div>هيبني كل حاجة <b>بالتوازي</b>، و<span class="en">Tomcat</span> هيقوم <b>قبل</b> <span class="en">RDS</span>، وكل الطلبات هتفشل، والـ <span class="en">target</span> هيفضل <span class="en">unhealthy</span> للأبد — <b>ومن غير أي رسالة خطأ</b>.</div></div></div>
+</div>
+</section>
+
+<section class="sec" data-domain="check">
+  <div class="sec-head"><span class="idx">07</span><h2>المدخل — ملفين</h2></div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">20-target-group.tf</span><span class="tf-title">مجموعة السيرفرات</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_lb_target_group&quot; &quot;app&quot; {
+  name     = &quot;${var.project}-tg&quot;
+  port     = 8080
+  protocol = &quot;HTTP&quot;
+  vpc_id   = aws_vpc.main.id
+
+  health_check {
+    enabled = true
+
+    path     = &quot;/login&quot;
+    matcher  = &quot;200&quot;
+    protocol = &quot;HTTP&quot;
+
+    interval            = 30
+    timeout             = 5
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
+  }
+
+  deregistration_delay = 30
+
+  tags = { Name = &quot;${var.project}-tg&quot; }
+}
+
+resource &quot;aws_lb_target_group_attachment&quot; &quot;app&quot; {
+  count            = var.app_count
+  target_group_arn = aws_lb_target_group.app.arn
+  target_id        = aws_instance.app[count.index].id
+  port             = 8080
+}</code></pre>
+  <p class="tf-note">الـ <span class="en">ALB</span> <b>مبيعرفش</b> السيرفرات مباشرة — هو بيعرف <span class="en">Target Group</span> بس، والـ <span class="en">TG</span> بيعمل <span class="en">health check</span> ويقوله مين سليم.</p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>port = 8080</code></td><td>Tomcat بيسمع على 8080.</td></tr><tr><td class="lcode"><code>path = &quot;/login&quot;</code></td><td><b>مش <code>/</code>!</b> صفحة <code>/</code> بترد <code>302</code> (تحويل)، والـ TG متوقّع <code>200</code>.</td></tr><tr><td class="lcode"><code>matcher = &quot;200&quot;</code></td><td>الرد اللي يعتبره «السيرفر سليم».</td></tr><tr><td class="lcode"><code>healthy_threshold = 2</code></td><td>بعد نجاحين متتاليين، اعتبره سليم.</td></tr><tr><td class="lcode"><code>aws_lb_target_group_attachment</code></td><td>بيسجّل السيرفرات <b>فعليًا</b> في المجموعة.</td></tr></tbody></table>
+  <div class="why"><div class="w-row"><span class="w-tag t-risk">أشهر غلطة</span><div>لو خليت الـ <code>path</code> = <code>/</code>، هيرد <code>302</code> مش <code>200</code> → <b>كل السيرفرات هتتحسب تعبانة وهي سليمة</b> → وتاخد <code>502 Bad Gateway</code> وتفضل تدوّر في <span class="en">Tomcat</span> من غير سبب.</div></div></div>
+</div>
+
+  <div class="tfile">
+  <div class="tf-head"><span class="tf-name">21-alb.tf</span><span class="tf-title">الموازِن</span></div>
+  <pre class="code" dir="ltr"><code>resource &quot;aws_lb&quot; &quot;main&quot; {
+  name               = &quot;${var.project}-alb&quot;
+  load_balancer_type = &quot;application&quot;
+  internal           = false
+  security_groups    = [aws_security_group.alb.id]
+
+  subnets = aws_subnet.public[*].id
+
+  tags = { Name = &quot;${var.project}-alb&quot; }
+}
+
+resource &quot;aws_lb_listener&quot; &quot;http&quot; {
+  load_balancer_arn = aws_lb.main.arn
+  port              = 80
+  protocol          = &quot;HTTP&quot;
+
+  default_action {
+    type             = &quot;forward&quot;
+    target_group_arn = aws_lb_target_group.app.arn
+  }
+}
+
+output &quot;application_url&quot; {
+  description = &quot;Open this. Give it ~6 min after the app stage (mvn build).&quot;
+  value       = &quot;http://${aws_lb.main.dns_name}&quot;
+}</code></pre>
+  <p class="tf-note">بديل الـ <span class="en">Nginx</span> بتاع الـ <span class="en">on-prem</span>. <b>والفرق الجوهري إنه موزّع على <span class="en">AZ</span>-تين — يعني هو نفسه مش نقطة فشل وحيدة.</b></p>
+  <table class="lines"><thead><tr><th>السطر المهم</th><th>معناه</th></tr></thead><tbody><tr><td class="lcode"><code>internal = false</code></td><td><code>false</code> = <b>Internet-facing</b>. <code>true</code> كان هيخلّيه داخلي.</td></tr><tr><td class="lcode"><code>subnets = aws_subnet.public[*].id</code></td><td>الـ <code>[*]</code> = «كل النسخ». بيدّيه الـ subnets العامة <b>الاتنين</b> — عشان يحط node في كل AZ.</td></tr><tr><td class="lcode"><code>aws_lb_listener</code></td><td>«اللي جاي على بورت 80، ودّيه للـ target group».</td></tr></tbody></table>
+  
+</div>
+</section>
+
+<section class="sec" data-domain="warn">
+  <div class="sec-head"><span class="idx">08</span><h2><code>templates/tomcat_user_data.sh.tftpl</code></h2></div>
+  <p>ده <b>مش ملف <span class="en">Terraform</span></b> — ده سكريبت <span class="en">bash</span> بيتنفّذ جوّه السيرفر أول ما يقوم. بس الـ <span class="en">Terraform</span> بيحقن فيه القيم قبل ما يبعته.</p>
+  <pre class="code" dir="ltr"><code>#!/bin/bash
+set -x
+exec &gt; &gt;(tee /var/log/vprofile-bootstrap.log) 2&gt;&amp;1
+
+##############################################################################
+# Tomcat bootstrap  (rendered by Terraform — endpoints are injected below)
+##############################################################################
+
+dnf -y install java-11-openjdk java-11-openjdk-devel git maven wget mysql
+
+# ---------------------------------------------------------------- Tomcat ----
+cd /tmp
+wget -q https://archive.apache.org/dist/tomcat/tomcat-9/v9.0.75/bin/apache-tomcat-9.0.75.tar.gz
+tar xzf apache-tomcat-9.0.75.tar.gz
+useradd --home-dir /usr/local/tomcat --shell /sbin/nologin tomcat
+mkdir -p /usr/local/tomcat
+cp -r /tmp/apache-tomcat-9.0.75/* /usr/local/tomcat/
+chown -R tomcat:tomcat /usr/local/tomcat
+
+cat &gt; /etc/systemd/system/tomcat.service &lt;&lt;&#x27;EOL&#x27;
+[Unit]
+Description=Apache Tomcat
+After=network.target
+
+[Service]
+Type=forking
+User=tomcat
+Group=tomcat
+Environment=&quot;JAVA_HOME=/usr/lib/jvm/java-11-openjdk&quot;
+Environment=&quot;CATALINA_PID=/usr/local/tomcat/temp/tomcat.pid&quot;
+Environment=&quot;CATALINA_HOME=/usr/local/tomcat&quot;
+Environment=&quot;CATALINA_BASE=/usr/local/tomcat&quot;
+Environment=&quot;CATALINA_OPTS=-Xms512M -Xmx1024M -server -XX:+UseParallelGC&quot;
+ExecStart=/usr/local/tomcat/bin/startup.sh
+ExecStop=/usr/local/tomcat/bin/shutdown.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+EOL
+
+systemctl daemon-reload
+systemctl enable tomcat
+
+# ---------------------------------------------------------------- source ----
+cd /opt
+git clone -b ${repo_branch} ${repo_url} src
+cd /opt/src
+
+##############################################################################
+# PATCH 1 — application.properties : point at the MANAGED services
+##############################################################################
+PROPS=src/main/resources/application.properties
+
+sed -i &quot;s|^jdbc.url=.*|jdbc.url=jdbc:mysql://${db_host}:3306/${db_name}?useUnicode=true\&amp;characterEncoding=UTF-8\&amp;zeroDateTimeBehavior=convertToNull|&quot; $PROPS
+sed -i &quot;s|^jdbc.username=.*|jdbc.username=${db_user}|&quot;     $PROPS
+sed -i &quot;s|^jdbc.password=.*|jdbc.password=${db_password}|&quot; $PROPS
+
+sed -i &quot;s|^memcached.active.host=.*|memcached.active.host=${cache_host}|&quot;   $PROPS
+sed -i &quot;s|^memcached.standBy.host=.*|memcached.standBy.host=${cache_host}|&quot; $PROPS
+
+sed -i &quot;s|^rabbitmq.address=.*|rabbitmq.address=${mq_host}|&quot;      $PROPS
+sed -i &quot;s|^rabbitmq.port=.*|rabbitmq.port=${mq_port}|&quot;            $PROPS
+sed -i &quot;s|^rabbitmq.username=.*|rabbitmq.username=${mq_user}|&quot;    $PROPS
+sed -i &quot;s|^rabbitmq.password=.*|rabbitmq.password=${mq_password}|&quot; $PROPS
+
+##############################################################################
+# PATCH 2 — THE JAVA SOURCE.  This is NOT optional.
+#
+# Amazon MQ for RabbitMQ accepts ONLY TLS (amqps, port 5671). There is no
+# plaintext listener. But ProducerServiceImpl.java opens a PLAIN connection:
+#
+#     factory.setHost(...); factory.setPort(...); factory.newConnection();
+#
+# So we must call factory.useSslProtocol().
+#
+# Catch: useSslProtocol() throws NoSuchAlgorithmException + KeyManagementException
+# (both CHECKED). The method only catches IOException and TimeoutException, so
+# adding the call alone = COMPILE ERROR. We therefore widen the second catch
+# from TimeoutException to Exception, which covers all three.
+#
+# (Order matters: IOException stays FIRST. A broad catch before a narrow one
+#  is an &quot;unreachable catch block&quot; compile error in Java.)
+##############################################################################
+PROD=src/main/java/com/visualpathit/account/service/ProducerServiceImpl.java
+
+sed -i &#x27;s|catch (TimeoutException toe)|catch (Exception toe)|&#x27; $PROD
+sed -i &#x27;/factory.setPassword(RabbitMqUtil.getRabbitMqPassword());/a\            factory.useSslProtocol();&#x27; $PROD
+
+echo &quot;----- patched producer -----&quot;
+grep -n &quot;useSslProtocol\|catch (&quot; $PROD
+
+##############################################################################
+# Load the schema — ONCE, from the first instance only.
+# RDS gives you an EMPTY database. Nothing loads db_backup.sql for you.
+##############################################################################
+%{ if load_schema ~}
+echo &quot;--- loading db_backup.sql into RDS ---&quot;
+for i in $(seq 1 30); do
+  mysql -h ${db_host} -u ${db_user} -p&#x27;${db_password}&#x27; -e &quot;SELECT 1&quot; &amp;&amp; break
+  echo &quot;waiting for RDS... ($i)&quot;; sleep 10
+done
+mysql -h ${db_host} -u ${db_user} -p&#x27;${db_password}&#x27; ${db_name} &lt; src/main/resources/db_backup.sql
+echo &quot;--- schema loaded ---&quot;
+%{ else ~}
+# not the first instance: wait for the schema to appear before starting Tomcat
+for i in $(seq 1 60); do
+  COUNT=$(mysql -h ${db_host} -u ${db_user} -p&#x27;${db_password}&#x27; ${db_name} -N -e &quot;SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=&#x27;${db_name}&#x27;&quot; 2&gt;/dev/null || echo 0)
+  [ &quot;$COUNT&quot; -gt 0 ] 2&gt;/dev/null &amp;&amp; break
+  echo &quot;waiting for schema... ($i)&quot;; sleep 10
+done
+%{ endif ~}
+
+# ---------------------------------------------------------------- build -----
+mvn clean install -DskipTests
+
+systemctl stop tomcat
+rm -rf /usr/local/tomcat/webapps/ROOT*
+cp target/vprofile-v2.war /usr/local/tomcat/webapps/ROOT.war
+chown -R tomcat:tomcat /usr/local/tomcat/webapps
+systemctl start tomcat
+
+# ---------------------------------------------------------------- verify ----
+sleep 20
+curl -I http://localhost:8080/login   # the ALB health check asks for exactly this
+echo &quot;BOOTSTRAP DONE&quot;</code></pre>
+
+  <h3>التلات حتت المهمة</h3>
+  <table class="lines">
+    <thead><tr><th>الجزء</th><th>معناه</th></tr></thead>
+    <tbody>
+      <tr><td class="lcode"><code>${db_host}</code></td><td>الـ <b>Terraform</b> بيستبدلها بـ <code>db.vprofile.internal</code> <b>قبل</b> ما يبعت السكريبت.</td></tr>
+      <tr><td class="lcode"><code>$PROPS</code></td><td>ده متغير <b>bash</b> عادي — الـ Terraform بيسيبه زي ما هو. <b>الفرق مهم:</b> <code>${...}</code> للـ Terraform، و<code>$VAR</code> للـ bash.</td></tr>
+      <tr><td class="lcode"><code>%{ if load_schema ~}</code></td><td>شرط بتاع <b>Terraform</b> جوّه الـ template. بيخلّي <b>السيرفر الأول بس</b> يحمّل <code>db_backup.sql</code>، والتاني <b>يستنى</b> — عشان ميتصادموش.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>الـ <span class="en">Java patch</span> — أهم سطرين في المشروع <span class="star">★</span></h3>
+  <pre class="code" dir="ltr"><code>PROD=src/main/java/com/visualpathit/account/service/ProducerServiceImpl.java
+
+sed -i &#x27;s|catch (TimeoutException toe)|catch (Exception toe)|&#x27; $PROD
+sed -i &#x27;/factory.setPassword(RabbitMqUtil.getRabbitMqPassword());/a\            factory.useSslProtocol();&#x27; $PROD</code></pre>
+  <div class="why">
+    <div class="w-row"><span class="w-tag t-why">ليه أصلاً؟</span><div>الـ <span class="en">Amazon MQ</span> بـ <span class="en">TLS</span> بس (<code>5671</code>)، والكود الأصلي بيفتح اتصال <b>عادي</b> → <b>عمره ما هيتصل</b>.</div></div>
+    <div class="w-row"><span class="w-tag t-dep">وليه سطرين مش واحد؟</span><div>الـ <code>useSslProtocol()</code> بترمي <code>NoSuchAlgorithmException</code> و<code>KeyManagementException</code> — الاتنين <b><span class="en">checked</span></b>. والكود بيمسك <code>IOException</code> و<code>TimeoutException</code> بس. فلو ضفت الـ <span class="en">TLS</span> لوحده → <b><span class="en">compile error</span></b>: <code>error: unreported exception NoSuchAlgorithmException</code>.</div></div>
+    <div class="w-row"><span class="w-tag t-risk">والترتيب</span><div>الـ <code>IOException</code> <b>لازم يفضل الأول</b>. في <span class="en">Java</span>، <span class="en">catch</span> واسع قبل ضيّق = <code>unreachable catch block</code> — <span class="en">build</span> فاشل برضه.</div></div>
+  </div>
+</section>
+
+<section class="sec" data-domain="deploy">
+  <div class="sec-head"><span class="idx">09</span><h2>التشغيل</h2></div>
+  <pre class="code" dir="ltr"><code>cd vprofile-micro
+
+cp terraform.tfvars.example terraform.tfvars
+
+terraform init
+terraform validate
+terraform plan
+terraform apply</code></pre>
+  <table class="lines">
+    <thead><tr><th>الأمر</th><th>بيعمل إيه</th></tr></thead>
+    <tbody>
+      <tr><td class="lcode"><code>terraform init</code></td><td>ينزّل الـ AWS provider. <b>مرة واحدة</b> للمشروع.</td></tr>
+      <tr><td class="lcode"><code>terraform validate</code></td><td>يتأكد إن الكود <b>مكتوب صح</b>. سريع وببلاش (مش بيتصل بـ AWS).</td></tr>
+      <tr><td class="lcode"><code>terraform plan</code></td><td><b>أهم أمر في الأداة.</b> بيوريك هيعمل إيه — <b>من غير ما يعمل حاجة</b>. اقراه كل مرة.</td></tr>
+      <tr><td class="lcode"><code>terraform apply</code></td><td>ينفّذ فعلًا. <b>~٢٠ دقيقة</b> (الـ RDS والـ MQ بطيئين).</td></tr>
+      <tr><td class="lcode"><code>terraform destroy</code></td><td>يمسح كل حاجة. <b>أمر واحد.</b></td></tr>
+    </tbody>
+  </table>
+  <div class="why">
+    <div class="w-row"><span class="w-tag t-risk">متعملش Ctrl+C</span><div>الـ <code>apply</code> هيقعد <b>٢٠ دقيقة كأنه واقف</b>. <b>ده طبيعي.</b> لو عملت <code>Ctrl+C</code>، الـ <span class="en">Terraform</span> هيقف — <b>بس <span class="en">AWS</span> هتفضل بتبني</b>، والـ <span class="en">state</span> هيبقى مش متطابق مع الواقع.</div></div>
+    <div class="w-row"><span class="w-tag t-risk">وملفين عمرهم ما يروحوا GitHub</span><div><code>terraform.tfvars</code> و<code>terraform.tfstate</code> — <b>الاتنين فيهم الباسوردات نص عادي</b>. الـ <code>sensitive = true</code> بيخبّيها من <b>الشاشة</b> بس، <b>مش بيشفّرها</b>.</div></div>
+  </div>
+  <p class="hint"><span class="warnmark">⚠</span> <code>terraform destroy</code> قبل ما تنام. الـ <span class="en">RDS Multi-AZ</span> + <span class="en">Amazon MQ</span> + <span class="en">NAT</span> بيتحاسبوا <b>بالساعة حتى وهم فاضيين</b>.</p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="sig">ALnaqib</div>
+  <div class="foot-meta">VProfile · Terraform · Full Reference</div>
+</footer>
+
+</div>
+</body>
+</html>

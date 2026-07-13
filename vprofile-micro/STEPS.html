@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>21 Steps — Terraform مورد مورد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Sacramento&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080B12; --bg2:#0C111B; --panel:#0E1522; --panel2:#0B111C;
+  --line:#1E2A3C; --line2:#28394f;
+  --ink:#EEF3F9; --muted:#9EADC1; --dim:#6B7A8F;
+  --amber:#F0A64E; --blue:#5CB0FF; --green:#3FB950; --red:#F85149;
+  --purple:#BC8CFF; --teal:#39C5CF;
+  --code-bg:#0A0E16; --code-ink:#CBD5E4;
+}
+*{box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+html{direction:rtl; background:var(--bg); min-height:100%}
+body{
+  margin:0; min-height:100vh; background-color:var(--bg);
+  background-image:
+    radial-gradient(1200px 600px at 100% -10%, rgba(92,176,255,.055), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(240,166,78,.045), transparent 55%);
+  color:var(--ink);
+  font-family:'Cairo','Segoe UI',Tahoma,sans-serif;
+  font-size:16px; line-height:1.9;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px 70px}
+code,.en,pre{unicode-bidi:isolate}
+.en{direction:ltr; font-style:normal}
+code{direction:ltr; font-family:'JetBrains Mono','SF Mono',Consolas,monospace;
+  font-size:.85em; background:rgba(92,176,255,.10); color:#BFE0FF;
+  border:1px solid rgba(92,176,255,.16); padding:.06em .42em; border-radius:6px; white-space:nowrap}
+
+.cover{position:relative; overflow:hidden; padding:60px 22px 38px; border-bottom:1px solid var(--line)}
+.cover .grid-overlay{position:absolute; inset:0; pointer-events:none; opacity:.45;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:34px 34px;
+  -webkit-mask-image:radial-gradient(700px 320px at 80% 0%,#000,transparent 70%);
+  mask-image:radial-gradient(700px 320px at 80% 0%,#000,transparent 70%)}
+.cover>*{position:relative; max-width:940px; margin-inline:auto}
+.eyebrow{font-family:'JetBrains Mono',monospace; direction:ltr; text-align:right;
+  letter-spacing:.22em; text-transform:uppercase; font-size:.72rem; color:var(--amber); margin-bottom:14px}
+h1{font-family:'Space Grotesk','Cairo',sans-serif; direction:ltr; text-align:right;
+  font-weight:700; font-size:clamp(2rem,6vw,3.2rem); line-height:1.05; margin:0 0 12px;
+  background:linear-gradient(180deg,#fff,#9FB6CF); -webkit-background-clip:text; background-clip:text; color:transparent}
+.cover .sub{color:var(--muted); font-size:1.03rem; margin:0 0 20px; max-width:740px}
+.meta{display:flex; flex-wrap:wrap; gap:9px}
+.chip{border:1px solid var(--line2); background:rgba(255,255,255,.02);
+  padding:5px 12px; border-radius:999px; font-size:.8rem; color:var(--muted)}
+.chip code{background:transparent;border:none;color:var(--amber);padding:0}
+
+main{max-width:940px; margin:0 auto; padding:0 22px}
+.sec{padding:38px 0; border-bottom:1px solid var(--line)}
+.sec-head{display:flex; align-items:baseline; gap:15px; margin-bottom:6px}
+.idx{font-family:'JetBrains Mono',monospace; direction:ltr; font-size:1rem; font-weight:700;
+  color:var(--accent,#F0A64E); border:1px solid currentColor; border-radius:8px; padding:2px 10px; flex:none}
+h2{font-family:'Space Grotesk','Cairo',sans-serif; font-weight:600; font-size:1.62rem; margin:0; line-height:1.3}
+h3{font-family:'Space Grotesk','Cairo',sans-serif; font-weight:600; font-size:1.13rem;
+  margin:30px 0 10px; color:#fff; border-inline-start:3px solid var(--accent,#F0A64E); padding-inline-start:12px}
+p{margin:11px 0; color:#E5ECF5}
+b{color:#fff; font-weight:700}
+
+.sec[data-domain="net"]{--accent:var(--blue)}
+.sec[data-domain="app"]{--accent:var(--amber)}
+.sec[data-domain="svc"]{--accent:var(--purple)}
+.sec[data-domain="warn"]{--accent:var(--red)}
+.sec[data-domain="build"]{--accent:var(--green)}
+.sec[data-domain="deploy"]{--accent:var(--teal)}
+.sec[data-domain="files"]{--accent:var(--amber)}
+.sec[data-domain="trouble"]{--accent:var(--red)}
+.sec[data-domain="bonus"]{--accent:var(--purple)}
+.sec[data-domain="check"]{--accent:var(--blue)}
+
+ul,ol{margin:11px 0; padding-inline-start:24px}
+li{margin:7px 0; color:#E5ECF5}
+ol.cards{list-style:none; counter-reset:k; padding-inline-start:0; display:grid; gap:11px}
+ol.cards>li{counter-increment:k; background:var(--panel); border:1px solid var(--line);
+  border-inline-start:3px solid var(--accent); border-radius:12px; padding:13px 16px;
+  position:relative; padding-inline-start:50px}
+ol.cards>li::before{content:counter(k,decimal-leading-zero); position:absolute; inset-inline-start:14px; top:13px;
+  font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:700; color:var(--accent)}
+ol.steps{counter-reset:s; list-style:none; padding-inline-start:0}
+ol.steps>li{counter-increment:s; position:relative; padding-inline-start:36px; margin:9px 0}
+ol.steps>li::before{content:counter(s); position:absolute; inset-inline-start:0; top:2px;
+  width:23px;height:23px; display:grid;place-items:center; font-family:'JetBrains Mono',monospace;
+  font-size:.75rem; color:#080B12; background:var(--accent); border-radius:50%; font-weight:700}
+
+/* ---- the rationale block ---- */
+.why{background:linear-gradient(180deg,rgba(63,185,80,.055),rgba(63,185,80,.015));
+  border:1px solid rgba(63,185,80,.20); border-radius:12px; padding:12px 14px; margin:12px 0}
+.w-row{display:flex; gap:11px; align-items:flex-start; margin:7px 0}
+.w-row>div{flex:1; color:#E5ECF5; font-size:.95rem}
+.w-tag{flex:none; font-size:.72rem; font-weight:700; padding:2px 9px; border-radius:6px;
+  white-space:nowrap; margin-top:5px; font-family:'Cairo',sans-serif}
+.t-why{background:rgba(63,185,80,.16); color:#7EE787; border:1px solid rgba(63,185,80,.3)}
+.t-dep{background:rgba(92,176,255,.14); color:#9CD2FF; border:1px solid rgba(92,176,255,.3)}
+.t-risk{background:rgba(248,81,73,.13); color:#FF9C94; border:1px solid rgba(248,81,73,.3)}
+
+pre.code{direction:ltr; text-align:left; background:var(--code-bg);
+  border:1px solid var(--line2); border-radius:12px; padding:15px 17px; overflow:auto; margin:13px 0}
+pre.code code{background:none; border:none; padding:0; color:var(--code-ink);
+  font-size:.82rem; line-height:1.65; white-space:pre; display:block}
+
+table{width:100%; border-collapse:collapse; margin:15px 0; font-size:.9rem;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+thead th{background:var(--panel2); color:#fff; font-family:'Space Grotesk',sans-serif;
+  font-weight:600; text-align:right; padding:10px 13px; border-bottom:1px solid var(--line2); font-size:.85rem}
+td{padding:10px 13px; border-bottom:1px solid var(--line); color:#DEE7F2; vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+table.tight td,table.tight th{padding:7px 11px; font-size:.85rem}
+
+.note{background:linear-gradient(180deg,rgba(92,176,255,.06),rgba(92,176,255,.02));
+  border:1px solid rgba(92,176,255,.18); border-radius:12px; padding:13px 16px; margin:17px 0}
+.note table{margin-top:9px; background:var(--bg2)}
+.hint{color:var(--muted); font-size:.89rem; border-inline-start:2px solid var(--line2); padding-inline-start:12px}
+.warnmark{color:var(--red)} .star{color:var(--amber)}
+
+.foot{max-width:940px; margin:36px auto 0; padding:28px 22px 56px; text-align:center}
+.sig{font-family:'Sacramento',cursive; font-size:2.5rem; line-height:1; color:var(--amber); direction:ltr}
+.foot-meta{font-family:'JetBrains Mono',monospace; direction:ltr; color:var(--dim);
+  font-size:.73rem; letter-spacing:.14em; text-transform:uppercase; margin-top:5px}
+
+@media (max-width:640px){
+  body{font-size:15px}
+  h2{font-size:1.32rem}
+  pre.code code{font-size:.74rem}
+  table{font-size:.81rem}
+  .w-row{flex-direction:column; gap:3px}
+  .w-tag{margin-top:0}
+}
+
+@page{ size:A4; margin:0 }
+@media print{
+  html,body{ background:#080B12 !important; min-height:0 }
+  body{ background-image:none !important }
+  .wrap{ padding:0 }
+  .cover{ padding:28px 32px 22px }
+  main{ padding:0 32px }
+  .foot{ padding:20px 32px 30px }
+  .sec{ padding:20px 0 }
+  h1{ font-size:2.2rem } h2{ font-size:1.28rem }
+  .cover .grid-overlay{ display:none }
+  pre.code code{ font-size:8.2pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word }
+  pre.code.diagram code{ font-size:7.6pt; line-height:1.3; white-space:pre; word-break:normal; overflow-wrap:normal }
+  table{ font-size:.76rem }
+  .sec-head,h2,h3{ break-after:avoid }
+  .note,.why,ol.cards>li,tr,pre.code.diagram{ break-inside:avoid }
+}
+
+.sec[data-domain="deploy"]{--accent:var(--teal)}
+
+.stepcard{background:var(--panel); border:1px solid var(--line);
+  border-inline-start:3px solid var(--accent); border-radius:14px;
+  padding:16px 18px; margin:20px 0}
+.stephead{display:flex; align-items:center; gap:12px; margin-bottom:10px; flex-wrap:wrap}
+.stepnum{font-family:'JetBrains Mono',monospace; direction:ltr; font-size:.95rem; font-weight:700;
+  color:#080B12; background:var(--accent); border-radius:8px; padding:3px 11px; flex:none}
+.stephead h3{margin:0; border:none; padding:0; font-size:1.1rem; flex:1}
+.steptime{font-family:'JetBrains Mono',monospace; direction:ltr; font-size:.7rem;
+  color:var(--muted); border:1px solid var(--line2); border-radius:999px; padding:2px 9px; flex:none}
+
+.look{background:rgba(92,176,255,.06); border:1px solid rgba(92,176,255,.2);
+  border-radius:10px; padding:11px 14px; margin:12px 0}
+.look-h{font-weight:700; color:#9CD2FF; font-size:.9rem; margin-bottom:5px}
+.look ul{margin:4px 0; padding-inline-start:20px}
+.look li{margin:4px 0; font-size:.93rem}
+
+.try{background:rgba(188,140,255,.07); border:1px solid rgba(188,140,255,.24);
+  border-radius:10px; padding:11px 14px; margin:12px 0}
+.try-h{font-weight:700; color:#D9BCFF; font-size:.9rem; margin-bottom:4px}
+.try p{margin:5px 0; font-size:.93rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <div class="grid-overlay"></div>
+  <div class="eyebrow">Terraform · One Resource at a Time</div>
+  <h1>21 Steps</h1>
+  <p class="sub">مش ملف للشبكة كلها — <b>كل مورد لوحده</b>. تعمله، تروح تشوفه في الـ <span class="en">Console</span> بعينك، تفهمه، وبعدين تعمل اللي بعده.</p>
+  <div class="meta">
+    <span class="chip">21 مورد</span>
+    <span class="chip">كل خطوة تشتغل لوحدها</span>
+    <span class="chip">VProfile on AWS</span>
+  </div>
+</header>
+
+<main>
+
+<section class="sec" data-domain="deploy">
+  <div class="sec-head"><span class="idx">00</span><h2>الإعداد (مرة واحدة)</h2></div>
+  <pre class="code" dir="ltr"><code>cd vprofile-micro
+
+cp terraform.tfvars.example terraform.tfvars</code></pre>
+  <p>عدّل <code>terraform.tfvars</code>:</p>
+  <pre class="code" dir="ltr"><code>key_name    = &quot;vprofile-key&quot;
+my_ip       = &quot;41.35.20.10/32&quot;
+db_password = &quot;VprofileDB2026x&quot;
+mq_password = &quot;VprofileMQpass2026&quot;</code></pre>
+  <p class="hint">الـ <code>my_ip</code> بتجيبه من <code>curl ifconfig.me</code> وتضيف عليه <code>/32</code>.</p>
+
+  <p><b>شيل كل الخطوات بره، وسيب الأولى بس:</b></p>
+  <pre class="code" dir="ltr"><code>mkdir -p _steps
+mv 0[2-9]-*.tf 1[0-9]-*.tf 2[0-1]-*.tf _steps/
+
+terraform init</code></pre>
+  <p>دلوقتي عندك: <code>providers.tf</code> + <code>variables.tf</code> + <code>01-vpc.tf</code> وبس.</p>
+
+  <h3>القاعدة في كل خطوة</h3>
+  <pre class="code" dir="ltr"><code>mv _steps/&lt;الملف&gt;.tf .
+terraform plan
+terraform apply</code></pre>
+  <p>وبعدين <b>روح شوفها في الـ <span class="en">Console</span></b>. ده الجزء المهم — مش الـ <code>apply</code>.</p>
+</section>
+
+<!-- NETWORK -->
+<section class="sec" data-domain="net">
+  <div class="sec-head"><span class="idx">A</span><h2>الشبكة — ٦ خطوات</h2></div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">01</span><h3>الـ <span class="en">VPC</span></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">VPC → Your VPCs</span> → لاقيت <code>vprofile-vpc</code>؟ الـ <span class="en">CIDR</span> <code>10.0.0.0/16</code>؟</li><li>افتحه → <span class="en">DNS hostnames</span> = <b><span class="en">Enabled</span></b></li></ul></div><p class="hint">لو الـ <span class="en">DNS hostnames</span> مقفول، أسماء الـ <span class="en">RDS</span> <b>مش هتتحل</b> بعدين — وهتقعد تدوّر في مكان غلط.</p><p><b>دلوقتي عندك شبكة فاضية.</b> مفيش <span class="en">subnets</span>، مفيش نت، مفيش حاجة. مجرد نطاق عناوين محجوز ليك.</p>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">02</span><h3>الـ <span class="en">Subnets</span></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/02-subnets.tf .
+terraform plan
+terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">VPC → Subnets</span> → ٤ <span class="en">subnets</span></li><li>بُص على عمود <b><span class="en">Availability Zone</span></b>: اتنين في <code>1a</code> واتنين في <code>1b</code></li></ul></div><p class="hint"><b>دي أساس الـ <span class="en">HA</span> كله.</b> لو الأربعة في نفس الـ <span class="en">AZ</span>، مفيش <span class="en">HA</span> من الأساس.</p><div class="try"><div class="try-h">🔍 جرّب ده</div><p>افتح <code>vprofile-public-1</code> → تاب <b><span class="en">Route table</span></b> → هتلاقيه مربوط بالـ <b><span class="en">Main</span></b> route table (اللي مفيهاش نت).</p><p><b>يعني لسه مش <span class="en">public</span> فعلاً — رغم اسمه!</b></p></div>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">03</span><h3>الـ <span class="en">Internet Gateway</span></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/03-igw.tf .
+terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">VPC → Internet Gateways</span> → <span class="en">State</span> = <b><span class="en">Attached</span></b></li></ul></div><p class="hint"><b>بس لسه محدش بيستخدمه!</b> البوابة موجودة، بس مفيش أي <span class="en">subnet</span> بيعرف الطريق ليها. هنعمل ده في خطوة <code>05</code>.</p>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">04</span><h3>الـ <span class="en">NAT Gateway</span></h3><span class="steptime">2-3 د</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/04-nat.tf .
+terraform apply
+terraform output step04_nat_public_ip</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">VPC → NAT Gateways</span> → <span class="en">State</span> = <span class="en">Available</span></li><li><b><span class="en">Subnet</span></b> = <code>vprofile-public-1</code> ← ركّز في دي</li><li><b><span class="en">Availability mode</span></b> = <b><span class="en">Zonal</span></b> ✅</li></ul></div><div class="why"><div class="w-row"><span class="w-tag t-why">ليه؟</span><div><b>دي الخطوة اللي ضيّعت مننا ساعتين في المشروع الأول.</b> لو عملتها من الـ <span class="en">Console</span>، <span class="en">AWS</span> كانت هتديك <span class="en">NAT</span> من نوع <b><span class="en">Regional</span></b> — اللي <b>مش بيقعد في <span class="en">subnet</span> خالص</b>، وبيستخدم <span class="en">route table</span> خاص بيه كان فاضي من طريق النت.</div></div><div class="w-row"><span class="w-tag t-dep">مبني على</span><div>الكود بيجبرنا نحدّد <code>subnet_id</code> صراحةً — فبيبقى <span class="en">Zonal</span> إجباري.</div></div><div class="w-row"><span class="w-tag t-risk">لو مش موجود</span><div>الـ <span class="en">NAT</span> بيقول <span class="en">Available</span> وهو بيرمي <b>١٠٠٪ من الباكتس</b>، وكل حاجة تانية تبان سليمة.</div></div></div>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">05</span><h3>الـ <span class="en">Route Tables</span></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/05-route-tables.tf .
+terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><code>vprofile-public-rt</code> → <span class="en">Routes</span> → <code>0.0.0.0/0 → igw-xxx</code></li><li><code>vprofile-private-rt</code> → <span class="en">Routes</span> → <code>0.0.0.0/0 → nat-xxx</code></li><li><b>بس تاب <span class="en">Subnet associations</span> فاضي في الاتنين!</b></li></ul></div><p class="hint">الجداول موجودة، والطرق مكتوبة، <b>بس مش مربوطة بأي <span class="en">subnet</span></b> — يعني لسه ملهاش أي تأثير على أي حاجة.</p>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">06</span><h3>الربط <span class="star">★</span></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/06-route-associations.tf .
+terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li>ارجع لـ <code>vprofile-public-rt</code> → <b><span class="en">Subnet associations</span></b> → دلوقتي فيها الـ ٢ <span class="en">public</span></li><li>وارجع لـ <code>vprofile-public-1</code> → تاب <b><span class="en">Route table</span></b> → دلوقتي بقى <code>vprofile-public-rt</code></li></ul></div><div class="why"><div class="w-row"><span class="w-tag t-why">أهم درس في الشبكة كلها</span><div><b>دلوقتي بس</b> الـ <span class="en">subnet</span> بقى «عام» فعلاً.<br><br>الـ <span class="en">subnet</span> <b>مش</b> بيبقى عام لأنك سمّيته <code>public</code>. هو بيبقى عام <b>لأن الـ <span class="en">route table</span> بتاعته فيها طريق للـ <span class="en">IGW</span></b>. الاسم مجرد <span class="en">tag</span> ملوش أي تأثير.</div></div></div>
+    </div>
+</section>
+
+<!-- SECURITY -->
+<section class="sec" data-domain="warn">
+  <div class="sec-head"><span class="idx">B</span><h2>الأمان — ٦ خطوات</h2></div>
+  <p>كل <span class="en">SG</span> لوحده. <b>والترتيب مهم</b> — كل واحد بيشاور على اللي قبله.</p>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">07</span><h3><code>alb-sg</code></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/07-sg-alb.tf .
+terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">EC2 → Security Groups → alb-sg</span> → <span class="en">Inbound</span>: <code>80</code> من <code>0.0.0.0/0</code></li></ul></div><p class="hint">ده <b>الوحيد</b> المفتوح للعالم. كل اللي بعده هيبقى مقفول على <span class="en">SG</span> تاني.</p>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">08</span><h3><code>bastion-sg</code></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/08-sg-bastion.tf .
+terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">Inbound</span> <code>22</code> من <b>الـ <span class="en">IP</span> بتاعك بس</b> — مش <code>0.0.0.0/0</code></li></ul></div>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">09</span><h3><code>app-sg</code> <span class="star">★</span></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/09-sg-app.tf .
+terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li>افتحه وبُص على عمود <b><span class="en">Source</span></b> بتاع بورت <code>8080</code></li><li><b>مش <span class="en">IP</span> — ده <code>sg-xxxx</code> (الـ <code>alb-sg</code> نفسه)!</b></li></ul></div><div class="why"><div class="w-row"><span class="w-tag t-why">ليه؟</span><div>إنت بتقول: «<b>أي سيرفر لابس الـ <code>alb-sg</code> مسموحله يدخل</b>» — <b>من غير ما تعرف عنوانه</b>. ولو ضفت <span class="en">ALB</span> تاني بكرة، بياخد الصلاحية <b>تلقائيًا</b>.</div></div><div class="w-row"><span class="w-tag t-risk">لو مش موجود</span><div>لو حطيت <code>0.0.0.0/0</code> بدل كده، بتبقى <b>كشفت التطبيق للعالم</b> وبتلغي فايدة الـ <span class="en">private subnets</span> كلها.</div></div></div>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">10-12</span><h3><code>rds-sg</code> · <code>cache-sg</code> · <code>mq-sg</code></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/10-sg-rds.tf .   &amp;&amp; terraform apply
+mv _steps/11-sg-cache.tf . &amp;&amp; terraform apply
+mv _steps/12-sg-mq.tf .    &amp;&amp; terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><code>rds-sg</code> → <code>3306</code> (+ من الـ <span class="en">bastion</span>، عشان تحمّل الـ <span class="en">schema</span>)</li><li><code>cache-sg</code> → <code>11211</code></li><li><code>mq-sg</code> → <b><code>5671</code></b> — مش <code>5672</code>!</li></ul></div><p class="hint">كل واحد بيفتح <b>بورت واحد بس</b> للـ <code>app-sg</code>. والـ <span class="en">Amazon MQ</span> <b><span class="en">TLS</span> بس</b> — عشان كده <code>5671</code>.</p>
+    </div>
+</section>
+
+<!-- MANAGED -->
+<section class="sec" data-domain="svc">
+  <div class="sec-head"><span class="idx">C</span><h2>الخدمات المُدارة — ٣ خطوات</h2></div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">13</span><h3>الـ <span class="en">RDS</span> <span class="star">★</span></h3><span class="steptime">10-15 د</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/13-rds.tf .
+terraform apply
+terraform output step13_rds_endpoint</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">RDS → vprofile-mysql</span> → <b><span class="en">Multi-AZ</span> = <span class="en">Yes</span></b></li><li>تاب <span class="en">Configuration</span> → <b><span class="en">primary</span> في <span class="en">AZ-a</span> و<span class="en">standby</span> في <span class="en">AZ-b</span></b></li></ul></div><div class="why"><div class="w-row"><span class="w-tag t-why">ليه؟</span><div><b>ده المشروع كله في سطر واحد</b> (<code>multi_az = true</code>). في المشروع الأول، <code>db01</code> كان سيرفر واحد — لو وقع، <b>التطبيق كله يقع</b> مهما كان عندك كام <span class="en">Tomcat</span>.</div></div><div class="w-row"><span class="w-tag t-risk">لو مش موجود</span><div>ترجع لنقطة الفشل الوحيدة بتاعة المشروع الأول.</div></div></div><p class="hint"><b>مهم:</b> الـ <span class="en">database</span> <code>accounts</code> اتعملت بس <b>فاضية</b>. مفيش جداول. هنحمّلها في خطوة <code>18</code>.</p>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">14</span><h3>الـ <span class="en">ElastiCache</span></h3><span class="steptime">~5 د</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/14-elasticache.tf .
+terraform apply
+terraform output step14_cache_endpoint</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">ElastiCache → Memcached</span> → <span class="en">node</span> واحد، في <span class="en">subnet</span> خاص</li></ul></div>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">15</span><h3>الـ <span class="en">Amazon MQ</span> <span class="warnmark">⚠</span></h3><span class="steptime">15 د</span></div>
+      <p><b>قبل أي حاجة، اتأكد:</b></p><pre class="code" dir="ltr"><code>grep host_instance_type _steps/15-amazonmq.tf</code></pre><p>لازم يطلع <code>mq.m7g.medium</code>. <b>لو طلع <code>mq.t3.micro</code> متكملش</b> — ده اللي فشل معاك قبل كده (<code>mq.t3.micro</code> ده لـ <span class="en">ActiveMQ</span> مش <span class="en">RabbitMQ</span>).</p><pre class="code" dir="ltr"><code>mv _steps/15-amazonmq.tf .
+terraform apply
+terraform output step15_mq_endpoint</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">Amazon MQ → vprofile-rabbitmq</span></li><li>الـ <span class="en">endpoint</span>: <code>amqps://b-xxxx.mq.eu-north-1.amazonaws.com:5671</code></li><li><b><code>amqps</code></b> (مش <code>amqp</code>) و <b><code>5671</code></b> (مش <code>5672</code>) ← <b><span class="en">TLS</span> إجباري</b></li></ul></div><div class="why"><div class="w-row"><span class="w-tag t-risk">متعملش Ctrl+C</span><div>الـ <code>apply</code> ده هيقعد <b>١٥ دقيقة كأنه واقف</b>. <b>ده طبيعي.</b><br><br>لو عملت <code>Ctrl+C</code>، الـ <span class="en">Terraform</span> هيقف — <b>بس <span class="en">AWS</span> هتفضل بتبني</b>. وده اللي دخّلك في اللخبطة قبل كده.</div></div></div>
+    </div>
+</section>
+
+<!-- DNS -->
+<section class="sec" data-domain="trouble">
+  <div class="sec-head"><span class="idx">D</span><h2>الأسماء — خطوتين</h2></div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">16</span><h3>الـ <span class="en">Private Hosted Zone</span></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/16-route53-zone.tf .
+terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">Route 53 → Hosted zones → vprofile.internal</span></li><li><span class="en">Type</span> = <b><span class="en">Private</span></b>، وتاب <span class="en">VPCs</span> → مربوطة بالـ <span class="en">VPC</span> بتاعك</li><li><b>فاضية — مفيش سجلات لسه</b></li></ul></div>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">17</span><h3>الـ <span class="en">CNAME Records</span> <span class="star">★</span></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/17-route53-records.tf .
+terraform apply
+terraform output step17_internal_dns</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li>دلوقتي فيها ٣ سجلات — بُص على عمود <b><span class="en">Type</span></b></li><li><b><span class="en">CNAME</span> — مش <span class="en">A</span>!</b></li></ul></div><div class="why"><div class="w-row"><span class="w-tag t-why">ليه؟</span><div>في المشروع الأول عملنا <span class="en">A</span> على <span class="en">IPs</span> <b>إحنا</b> اخترناها (<code>10.0.11.10</code>). دلوقتي الخدمة المُدارة <b>مبتديكش <span class="en">IP</span></b> — بتديك <b>اسم</b>، <b>والـ <span class="en">IP</span> ورا الاسم ده بيتغيّر</b>.</div></div><div class="w-row"><span class="w-tag t-dep">مبني على</span><div>بيتغيّر إمتى بالظبط؟ <b>وقت الـ <span class="en">RDS failover</span></b> — يعني في اللحظة اللي الـ <span class="en">HA</span> بيشتغل فيها.</div></div><div class="w-row"><span class="w-tag t-risk">لو مش موجود</span><div>لو ثبّتّ سجل <span class="en">A</span> على الـ <span class="en">IP</span> الحالي، <b>بتكون بنيت <span class="en">HA</span> وكسرته في نفس اليوم</b>.</div></div></div>
+    </div>
+</section>
+
+<!-- SERVERS -->
+<section class="sec" data-domain="build">
+  <div class="sec-head"><span class="idx">E</span><h2>السيرفرات — خطوتين</h2></div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">18</span><h3>الـ <span class="en">Bastion</span> + الـ <span class="en">Schema</span> <span class="warnmark">⚠</span></h3><span class="steptime">1 د</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/18-bastion.tf .
+terraform apply
+terraform output bastion_ssh</code></pre><p><b>دي الخطوة اللي الكل بينساها.</b> الـ <span class="en">RDS</span> عمل <span class="en">database</span> <b>فاضية</b>.</p><pre class="code" dir="ltr"><code>ssh -i vprofile-key.pem ec2-user@&lt;BASTION_IP&gt;
+
+sudo dnf install -y mariadb105 git
+git clone -b Master https://github.com/abdelrahmanonline4/sourcecodeseniorwr.git
+cd sourcecodeseniorwr
+
+mysql -h &lt;RDS_ENDPOINT&gt; -u admin -p accounts &lt; src/main/resources/db_backup.sql
+
+mysql -h &lt;RDS_ENDPOINT&gt; -u admin -p accounts -e &quot;SELECT COUNT(*) FROM user;&quot;</code></pre><div class="why"><div class="w-row"><span class="w-tag t-why">ليه؟</span><div>الـ <span class="en">RDS</span> بيديك <span class="en">schema</span> فاضي — مفيش جداول ومفيش يوزرز. و<b>مفيش حاجة هتحمّلها لك</b>.</div></div><div class="w-row"><span class="w-tag t-risk">لو مش موجود</span><div>الموقع هيفتح، والـ <span class="en">login</span> <b>هيفشل</b> — و<b>مفيش أي رسالة خطأ في أي مكان</b> هتقولك ليه.</div></div></div><p class="hint">متعديش من غير ما <code>SELECT COUNT(*)</code> يرجّع رقم <b>أكبر من صفر</b>. وجرّب كمان <code>nslookup db.vprofile.internal</code> عشان تشوف الـ <span class="en">CNAME</span> شغّال.</p>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">19</span><h3>سيرفرات التطبيق</h3><span class="steptime">6 د build</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/19-app.tf .
+terraform apply
+terraform output app_private_ips</code></pre><p><b>استنى ٦ دقايق</b> (الـ <code>mvn build</code>). وبعدين ادخل من الـ <span class="en">bastion</span> على <code>app01</code>:</p><pre class="code" dir="ltr"><code>ssh -i vprofile-key.pem centos@10.0.11.x
+
+grep -n useSslProtocol \
+  /opt/src/src/main/java/com/visualpathit/account/service/ProducerServiceImpl.java
+
+curl -I http://localhost:8080/login
+
+sudo tail -100 /var/log/vprofile-bootstrap.log</code></pre><p class="hint">أول أمر هو <b>أهم فحص</b>: لو الـ <span class="en">Java TLS patch</span> مـاشتغلش، الطابور <b>عمره ما هيتصل</b> بالـ <span class="en">Amazon MQ</span> — والتطبيق هيشتغل عادي ومحدش هيقولك.</p>
+    </div>
+</section>
+
+<!-- ENTRY -->
+<section class="sec" data-domain="check">
+  <div class="sec-head"><span class="idx">F</span><h2>المدخل — خطوتين</h2></div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">20</span><h3>الـ <span class="en">Target Group</span></h3><span class="steptime">ثواني</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/20-target-group.tf .
+terraform apply</code></pre><div class="look"><div class="look-h">👁 شوفه في الـ <span class="en">Console</span></div><ul><li><span class="en">EC2 → Target Groups → vprofile-tg</span></li><li><span class="en">Health check path</span> = <b><code>/login</code></b> ← مش <code>/</code></li><li>الـ <span class="en">targets</span> هيبقوا <span class="en">unhealthy</span> في الأول (عادي)، وبعد دقيقتين <span class="en">healthy</span></li></ul></div><p class="hint">لو خليت الـ <span class="en">path</span> = <code>/</code>، هيرد <code>302</code> مش <code>200</code> → <b>كل السيرفرات هتتحسب تعبانة وهي سليمة</b> → وتاخد <code>502</code>.</p>
+    </div>
+
+  <div class="stepcard">
+      <div class="stephead"><span class="stepnum">21</span><h3>الـ <span class="en">ALB</span> 🎉</h3><span class="steptime">2 د</span></div>
+      <pre class="code" dir="ltr"><code>mv _steps/21-alb.tf .
+terraform apply
+terraform output application_url</code></pre><p>افتح الرابط → <b>صفحة الـ <span class="en">login</span></b> → سجّل دخول.</p><p class="hint">لو الـ <span class="en">login</span> اشتغل، يبقى <b><span class="en">RDS</span> + <span class="en">ElastiCache</span> + <span class="en">Amazon MQ</span> كلهم شغّالين</b>. اختبار واحد، ٣ خدمات.</p>
+    </div>
+</section>
+
+<!-- HA -->
+<section class="sec" data-domain="app">
+  <div class="sec-head"><span class="idx">G</span><h2>إثبات الـ <span class="en">HA</span> + المسح</h2></div>
+
+  <h3>١. طبقة التطبيق</h3>
+  <ul>
+    <li>أوقف <code>app01</code> من الـ <span class="en">Console</span> → الموقع لسه شغّال عن طريق <code>app02</code></li>
+    <li>وبعدين <code>terraform apply</code> → <b>هيلاحظ إنها ناقصة ويبنيها تاني لوحده</b> 🔥</li>
+  </ul>
+
+  <h3>٢. طبقة البيانات <span class="star">★</span> — الجديد، وده الأهم</h3>
+  <ol class="steps">
+    <li><span class="en">RDS → vprofile-mysql → Actions → Reboot with failover</span></li>
+    <li>الـ <span class="en">standby</span> في الـ <span class="en">AZ</span> التانية <b>بيترقّى</b></li>
+    <li>الـ <span class="en">CNAME</span> بيتبعه <b>تلقائيًا</b></li>
+    <li>اعمل <span class="en">refresh</span> → <b>الموقع لسه شغّال</b></li>
+  </ol>
+  <p><b>إنت مغيّرتش أي حاجة.</b> ولا <span class="en">config</span>، ولا <span class="en">restart</span>، ولا <span class="en">redeploy</span>.</p>
+  <p class="hint">في المشروع الأول، <code>db01</code> لو وقع = <b>التطبيق كله يقع</b>. دي الجملة اللي تقولها في العرض.</p>
+
+  <h3>المسح <span class="warnmark">⚠</span></h3>
+  <pre class="code" dir="ltr"><code>terraform destroy</code></pre>
+  <p class="hint"><b>متعملش <code>Ctrl+C</code>.</b> هياخد ١٥-٢٠ دقيقة. الـ <span class="en">RDS Multi-AZ</span> + <span class="en">Amazon MQ</span> + <span class="en">NAT</span> بيتحاسبوا <b>بالساعة حتى وهم فاضيين</b>.</p>
+</section>
+
+<!-- TABLE -->
+<section class="sec" data-domain="svc">
+  <div class="sec-head"><span class="idx">H</span><h2>جدول الخطوات</h2></div>
+  <table>
+    <thead><tr><th>#</th><th>الملف</th><th>الوقت</th><th>تشوف إيه في الـ <span class="en">Console</span></th></tr></thead>
+    <tbody>
+      <tr><td>01</td><td><code>01-vpc.tf</code></td><td>ثواني</td><td><span class="en">VPC</span> فاضي</td></tr>
+      <tr><td>02</td><td><code>02-subnets.tf</code></td><td>ثواني</td><td>٤ <span class="en">subnets</span> على ٢ <span class="en">AZ</span></td></tr>
+      <tr><td>03</td><td><code>03-igw.tf</code></td><td>ثواني</td><td>بوابة <b>مش مستخدمة</b></td></tr>
+      <tr><td>04</td><td><code>04-nat.tf</code></td><td>2-3 د</td><td><b><span class="en">Zonal</span></b> مش <span class="en">Regional</span></td></tr>
+      <tr><td>05</td><td><code>05-route-tables.tf</code></td><td>ثواني</td><td>جداول <b>مش مربوطة</b></td></tr>
+      <tr><td>06</td><td><code>06-route-associations.tf</code></td><td>ثواني</td><td><b>دلوقتي بقى <span class="en">public</span> فعلاً</b></td></tr>
+      <tr><td>07-12</td><td>الـ <span class="en">SGs</span> الستة</td><td>ثواني</td><td><b><span class="en">Source</span> = <span class="en">SG</span> مش <span class="en">IP</span></b></td></tr>
+      <tr><td>13</td><td><code>13-rds.tf</code></td><td><b>10-15 د</b></td><td><b><span class="en">Multi-AZ</span> = <span class="en">Yes</span></b></td></tr>
+      <tr><td>14</td><td><code>14-elasticache.tf</code></td><td>5 د</td><td><span class="en">node</span> واحد</td></tr>
+      <tr><td>15</td><td><code>15-amazonmq.tf</code></td><td><b>15 د</b></td><td><b><code>amqps</code> + <code>5671</code></b></td></tr>
+      <tr><td>16</td><td><code>16-route53-zone.tf</code></td><td>ثواني</td><td><span class="en">zone</span> فاضية</td></tr>
+      <tr><td>17</td><td><code>17-route53-records.tf</code></td><td>ثواني</td><td><b><span class="en">CNAME</span> مش <span class="en">A</span></b></td></tr>
+      <tr><td>18</td><td><code>18-bastion.tf</code></td><td>1 د</td><td><b>+ حمّل الـ <span class="en">schema</span></b></td></tr>
+      <tr><td>19</td><td><code>19-app.tf</code></td><td><b>6 د</b></td><td><span class="en">Tomcat</span> + الـ <span class="en">patch</span></td></tr>
+      <tr><td>20</td><td><code>20-target-group.tf</code></td><td>ثواني</td><td><span class="en">health</span> = <code>/login</code></td></tr>
+      <tr><td>21</td><td><code>21-alb.tf</code></td><td>2 د</td><td>🎉</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="sig">ALnaqib</div>
+  <div class="foot-meta">VProfile · Terraform · 21 Micro Steps</div>
+</footer>
+
+</div>
+</body>
+</html>
