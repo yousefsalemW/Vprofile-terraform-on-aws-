@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1330" viewBox="0 0 2400 1330">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D4A24C"/><stop offset="1" stop-color="#F3C86A"/></linearGradient>
+<marker id="arrow-0C5F58" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#0C5F58"/></marker>
+<marker id="arrow-9E4E06" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#9E4E06"/></marker>
+<marker id="arrow-655C4B" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#655C4B"/></marker>
+</defs>
+<rect width="2400" height="1330" fill="#F2EADA"/>
+<text x="60" y="92" font-family="Calibri, Carlito, sans-serif" font-size="26" font-weight="bold" fill="#9E4E06" text-anchor="start" letter-spacing="4">INFRASTRUCTURE AS CODE  ·  AWS</text>
+<text x="60" y="154" font-family="Calibri, Carlito, sans-serif" font-size="58" font-weight="bold" fill="#1E1A13" text-anchor="start">VProfile on AWS with Terraform</text>
+<text x="60" y="202" font-family="Calibri, Carlito, sans-serif" font-size="26" font-weight="bold" fill="#655C4B" text-anchor="start">A private application tier behind an Application Load Balancer, with every backing service AWS-managed.</text>
+<text x="60" y="285" font-family="Calibri, Carlito, sans-serif" font-size="22" font-weight="bold" fill="#655C4B" text-anchor="start" letter-spacing="3">THE CODE</text>
+<rect x="60" y="310" width="470" height="195" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="142" cy="394" r="40" fill="url(#gold)"/>
+<g transform="translate(119.0,371.0) scale(1.9167)" fill="none" stroke="#1E1A13" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"></path><path d="m7 16.5-4.74-2.85"></path><path d="m7 16.5 5-3"></path><path d="M7 16.5v5.17"></path><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"></path><path d="m17 16.5-5-3"></path><path d="m17 16.5 4.74-2.85"></path><path d="M17 16.5v5.17"></path><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"></path><path d="M12 8 7.26 5.15"></path><path d="m12 8 4.74-2.85"></path><path d="M12 13.5V8"></path></g>
+<text x="206" y="388" font-family="Calibri, Carlito, sans-serif" font-size="28" font-weight="bold" fill="#1E1A13" text-anchor="start">Terraform</text>
+<text x="206" y="428" font-family="Calibri, Carlito, sans-serif" font-size="21" font-weight="bold" fill="#655C4B" text-anchor="start">vprofile-micro/ · 21 resource files</text>
+<text x="84" y="483" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#D3C6AC" text-anchor="start">01</text>
+<rect x="60" y="535" width="470" height="195" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="142" cy="619" r="40" fill="#E8DDC6"/>
+<g transform="translate(119.0,596.0) scale(1.9167)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></g>
+<text x="206" y="613" font-family="Calibri, Carlito, sans-serif" font-size="28" font-weight="bold" fill="#1E1A13" text-anchor="start">terraform plan</text>
+<text x="206" y="653" font-family="Calibri, Carlito, sans-serif" font-size="21" font-weight="bold" fill="#655C4B" text-anchor="start">reviewed before every apply</text>
+<text x="84" y="708" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#D3C6AC" text-anchor="start">02</text>
+<rect x="60" y="760" width="470" height="195" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="142" cy="844" r="40" fill="#E8DDC6"/>
+<g transform="translate(119.0,821.0) scale(1.9167)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"></rect><rect width="20" height="8" x="2" y="14" rx="2" ry="2"></rect><line x1="6" x2="6.01" y1="6" y2="6"></line><line x1="6" x2="6.01" y1="18" y2="18"></line></g>
+<text x="206" y="838" font-family="Calibri, Carlito, sans-serif" font-size="28" font-weight="bold" fill="#1E1A13" text-anchor="start">terraform apply</text>
+<text x="206" y="878" font-family="Calibri, Carlito, sans-serif" font-size="21" font-weight="bold" fill="#655C4B" text-anchor="start">provisions everything on the right</text>
+<text x="84" y="933" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#D3C6AC" text-anchor="start">03</text>
+<rect x="60" y="985" width="470" height="195" rx="14" fill="#E8DDC6" stroke="#655C4B" stroke-width="2" stroke-dasharray="10 8"/>
+<circle cx="142" cy="1069" r="40" fill="#E8DDC6"/>
+<g transform="translate(119.0,1046.0) scale(1.9167)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></g>
+<text x="206" y="1063" font-family="Calibri, Carlito, sans-serif" font-size="28" font-weight="bold" fill="#1E1A13" text-anchor="start">State: local file</text>
+<text x="206" y="1103" font-family="Calibri, Carlito, sans-serif" font-size="21" font-weight="bold" fill="#655C4B" text-anchor="start">remote backend is roadmap</text>
+<text x="84" y="1158" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="start">04</text>
+<polyline points="538,857 582,857" fill="none" stroke="#655C4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 7" marker-end="url(#arrow-655C4B)"/>
+<rect x="668" y="300" width="300" height="95" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="720" cy="347" r="32" fill="#E8DDC6"/>
+<g transform="translate(701.6,328.6) scale(1.5333)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"></path></g>
+<text x="764" y="341" font-family="Calibri, Carlito, sans-serif" font-size="26" font-weight="bold" fill="#1E1A13" text-anchor="start">Internet users</text>
+<text x="764" y="371" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="start">HTTP</text>
+<rect x="590" y="420" width="1750" height="780" rx="18" fill="#F2EADA" stroke="#D3C6AC" stroke-width="3"/>
+<text x="612" y="460" font-family="Calibri, Carlito, sans-serif" font-size="22" font-weight="bold" fill="#655C4B" text-anchor="start" letter-spacing="3">AWS CLOUD</text>
+<rect x="620" y="480" width="1390" height="700" rx="16" fill="#F8F3E7" stroke="#D3C6AC" stroke-width="3"/>
+<text x="642" y="516" font-family="Calibri, Carlito, sans-serif" font-size="22" font-weight="bold" fill="#655C4B" text-anchor="start" letter-spacing="3">AMAZON VPC</text>
+<rect x="645" y="530" width="1340" height="250" rx="12" fill="#E8DDC6" stroke="#D3C6AC" stroke-width="2"/>
+<text x="1965" y="562" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="end" letter-spacing="2">PUBLIC SUBNETS · 2 AZs</text>
+<rect x="665" y="578" width="305" height="182" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="817.5" cy="634" r="34" fill="#E8DDC6"/>
+<g transform="translate(798.0,614.5) scale(1.6292)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></g>
+<text x="817.5" y="700" font-family="Calibri, Carlito, sans-serif" font-size="25" font-weight="bold" fill="#1E1A13" text-anchor="middle">Internet Gateway</text>
+<text x="817.5" y="730" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="middle">public ingress</text>
+<rect x="996" y="578" width="305" height="182" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="1148.5" cy="634" r="34" fill="#E8DDC6"/>
+<g transform="translate(1129.0,614.5) scale(1.6292)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="9" y="2" width="6" height="6" rx="1"></rect><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path><path d="M12 12V8"></path></g>
+<text x="1148.5" y="700" font-family="Calibri, Carlito, sans-serif" font-size="25" font-weight="bold" fill="#1E1A13" text-anchor="middle">Application LB</text>
+<text x="1148.5" y="730" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="middle">HTTP :80 → target group</text>
+<rect x="1327" y="578" width="305" height="182" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="1479.5" cy="634" r="34" fill="#E8DDC6"/>
+<g transform="translate(1460.0,614.5) scale(1.6292)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m18 9-6-6-6 6"></path><path d="M12 3v14"></path><path d="M5 21h14"></path></g>
+<text x="1479.5" y="700" font-family="Calibri, Carlito, sans-serif" font-size="25" font-weight="bold" fill="#1E1A13" text-anchor="middle">NAT Gateway</text>
+<text x="1479.5" y="730" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="middle">outbound only · Elastic IP</text>
+<rect x="1658" y="578" width="305" height="182" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="1810.5" cy="634" r="34" fill="#E8DDC6"/>
+<g transform="translate(1791.0,614.5) scale(1.6292)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" x2="20" y1="19" y2="19"></line></g>
+<text x="1810.5" y="700" font-family="Calibri, Carlito, sans-serif" font-size="25" font-weight="bold" fill="#1E1A13" text-anchor="middle">Bastion Host</text>
+<text x="1810.5" y="730" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="middle">admin entry point</text>
+<rect x="645" y="800" width="1340" height="355" rx="12" fill="#E8DDC6" stroke="#D3C6AC" stroke-width="2"/>
+<text x="1965" y="832" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="end" letter-spacing="2">PRIVATE SUBNETS · 2 AZs</text>
+<rect x="665" y="845" width="575" height="290" rx="12" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<text x="687" y="881" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="start" letter-spacing="2">APPLICATION TIER</text>
+<rect x="685" y="903" width="535" height="96" rx="10" fill="#E8DDC6" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="731" cy="951" r="30" fill="#FFFDF7"/>
+<g transform="translate(713.8,933.8) scale(1.4375)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5 8 15l2 2.5"></path><path d="m14 12.5 2 2.5-2 2.5"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path></g>
+<text x="777" y="945" font-family="Calibri, Carlito, sans-serif" font-size="25" font-weight="bold" fill="#1E1A13" text-anchor="start">app01</text>
+<text x="777" y="975" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="start">Tomcat 9 · EC2</text>
+<rect x="685" y="1011" width="535" height="96" rx="10" fill="#E8DDC6" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="731" cy="1059" r="30" fill="#FFFDF7"/>
+<g transform="translate(713.8,1041.8) scale(1.4375)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5 8 15l2 2.5"></path><path d="m14 12.5 2 2.5-2 2.5"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path></g>
+<text x="777" y="1053" font-family="Calibri, Carlito, sans-serif" font-size="25" font-weight="bold" fill="#1E1A13" text-anchor="start">app02</text>
+<text x="777" y="1083" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="start">Tomcat 9 · EC2</text>
+<rect x="1280" y="845" width="685" height="290" rx="12" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<text x="1302" y="881" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="start" letter-spacing="2">BACKING SERVICES · AWS MANAGED</text>
+<rect x="1300" y="899" width="645" height="68" rx="10" fill="#E8DDC6" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="1342" cy="933" r="24" fill="#FFFDF7"/>
+<g transform="translate(1328.2,919.2) scale(1.1500)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5V19A9 3 0 0 0 21 19V5"></path><path d="M3 12A9 3 0 0 0 21 12"></path></g>
+<text x="1380" y="929" font-family="Calibri, Carlito, sans-serif" font-size="23" font-weight="bold" fill="#1E1A13" text-anchor="start">Amazon RDS</text>
+<text x="1380" y="954" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="start">MySQL 8.0 · :3306</text>
+<rect x="1300" y="977" width="645" height="68" rx="10" fill="#E8DDC6" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="1342" cy="1011" r="24" fill="#FFFDF7"/>
+<g transform="translate(1328.2,997.2) scale(1.1500)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></g>
+<text x="1380" y="1007" font-family="Calibri, Carlito, sans-serif" font-size="23" font-weight="bold" fill="#1E1A13" text-anchor="start">Amazon MQ</text>
+<text x="1380" y="1032" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="start">RabbitMQ · :5672</text>
+<rect x="1300" y="1055" width="645" height="68" rx="10" fill="#E8DDC6" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="1342" cy="1089" r="24" fill="#FFFDF7"/>
+<g transform="translate(1328.2,1075.2) scale(1.1500)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"></path></g>
+<text x="1380" y="1085" font-family="Calibri, Carlito, sans-serif" font-size="23" font-weight="bold" fill="#1E1A13" text-anchor="start">Amazon ElastiCache</text>
+<text x="1380" y="1110" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="start">Memcached · :11211</text>
+<text x="2040" y="516" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="start" letter-spacing="2">ACROSS THE VPC</text>
+<rect x="2040" y="500" width="270" height="200" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="2175.0" cy="562" r="34" fill="#E8DDC6"/>
+<g transform="translate(2155.4,542.5) scale(1.6292)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></g>
+<text x="2175.0" y="632" font-family="Calibri, Carlito, sans-serif" font-size="23" font-weight="bold" fill="#1E1A13" text-anchor="middle">Amazon Route 53</text>
+<text x="2175.0" y="662" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="middle">private DNS for the VPC</text>
+<rect x="2040" y="730" width="270" height="200" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="2175.0" cy="792" r="34" fill="#E8DDC6"/>
+<g transform="translate(2155.4,772.5) scale(1.6292)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></g>
+<text x="2175.0" y="862" font-family="Calibri, Carlito, sans-serif" font-size="23" font-weight="bold" fill="#1E1A13" text-anchor="middle">Security Groups</text>
+<text x="2175.0" y="892" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="middle">5 tiers, least privilege</text>
+<rect x="2040" y="960" width="270" height="200" rx="14" fill="#FFFDF7" stroke="#D3C6AC" stroke-width="2"/>
+<circle cx="2175.0" cy="1022" r="34" fill="#E8DDC6"/>
+<g transform="translate(2155.4,1002.5) scale(1.6292)" fill="none" stroke="#3B3327" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></g>
+<text x="2175.0" y="1092" font-family="Calibri, Carlito, sans-serif" font-size="23" font-weight="bold" fill="#1E1A13" text-anchor="middle">IAM</text>
+<text x="2175.0" y="1122" font-family="Calibri, Carlito, sans-serif" font-size="20" font-weight="bold" fill="#655C4B" text-anchor="middle">roles &amp; instance profiles</text>
+<polyline points="817.5,400 817.5,572" fill="none" stroke="#0C5F58" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0C5F58)"/>
+<polyline points="976.0,669.0 990.0,669.0" fill="none" stroke="#0C5F58" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0C5F58)"/>
+<polyline points="1148.5,766 1148.5,837" fill="none" stroke="#0C5F58" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-0C5F58)"/>
+<text x="1164.5" y="797" font-family="Calibri, Carlito, sans-serif" font-size="19" font-weight="bold" fill="#0C5F58" text-anchor="start">HTTP :8080</text>
+<polyline points="1248,995 1272,995" fill="none" stroke="#655C4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8" marker-end="url(#arrow-655C4B)"/>
+<polyline points="1810.5,766 1810.5,792" fill="none" stroke="#9E4E06" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8" marker-end="url(#arrow-9E4E06)"/>
+<text x="1824.5" y="797" font-family="Calibri, Carlito, sans-serif" font-size="19" font-weight="bold" fill="#9E4E06" text-anchor="start">SSH</text>
+<line x1="60" y1="1261" x2="114" y2="1261" stroke="#0C5F58" stroke-width="4" stroke-linecap="round"/>
+<text x="128" y="1268" font-family="Calibri, Carlito, sans-serif" font-size="21" font-weight="bold" fill="#655C4B" text-anchor="start">user request path</text>
+<line x1="339.50507812499995" y1="1261" x2="393.50507812499995" y2="1261" stroke="#655C4B" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 8"/>
+<text x="407.50507812499995" y="1268" font-family="Calibri, Carlito, sans-serif" font-size="21" font-weight="bold" fill="#655C4B" text-anchor="start">private backend traffic</text>
+<line x1="660.27515625" y1="1261" x2="714.27515625" y2="1261" stroke="#9E4E06" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 8"/>
+<text x="728.27515625" y="1268" font-family="Calibri, Carlito, sans-serif" font-size="21" font-weight="bold" fill="#655C4B" text-anchor="start">administrative access</text>
+<text x="2340" y="1268" font-family="Calibri, Carlito, sans-serif" font-size="21" font-weight="bold" fill="#655C4B" text-anchor="end">Cloud Forge  ·  Yousef Salem</text>
+</svg>
