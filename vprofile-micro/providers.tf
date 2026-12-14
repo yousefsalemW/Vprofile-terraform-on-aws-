@@ -14,7 +14,7 @@ provider "aws" {
     tags = {
       Project   = var.project
       ManagedBy = "Terraform"
-      Owner     = "ALnaqib"
+      Owner     = "Yousef Salem"
     }
   }
 }
